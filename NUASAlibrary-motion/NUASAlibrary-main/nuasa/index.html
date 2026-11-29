@@ -2592,14 +2592,14 @@ window.mcQuizShow=function(code,label,el){
  const draw=()=>{const sv=rd()[id],done=Object.keys(st.a).length===qs.length,sc=qs.reduce((n,q,i)=>n+(st.a[i]&&st.a[i].c?1:0),0),rev=done&&st.first&&sc<qs.length;
   box.innerHTML='<h4>Lesson quiz</h4><div class="qs">'+qs.length+' questions'+(sv?' · Best score: '+sv.b+'/'+qs.length:'')+'</div>'+
   qs.map((q,i)=>{const a=st.a[i];
-   return '<div class="qb"><p class="qq">'+(i+1)+'. '+esc(q[0])+'</p>'+ops[i].map((o,k)=>'<button type="button" class="qo'+(a&&a.t===o.t?(o.ok?' ok':' bad'):(rev&&o.ok?' rv':''))+'" data-i="'+i+'" data-k="'+k+'" '+(a?'disabled':'')+'><b>'+"ABCD"[k]+'</b><span>'+esc(o.t)+'</span></button>').join("")+'</div>'}).join("")+
-  (rev?'<p class="qn">The correct answers are marked in green.</p>':'')+
+   return '<div class="qb"><p class="qq">'+(i+1)+'. '+esc(q[0])+'</p>'+ops[i].map((o,k)=>'<button type="button" class="qo'+(a&&a.t===o.t?(o.ok?' ok':' bad'):(a&&st.first&&!a.c&&o.ok?' rv':''))+'" data-i="'+i+'" data-k="'+k+'" '+(a?'disabled':'')+'><b>'+"ABCD"[k]+'</b><span>'+esc(o.t)+'</span></button>').join("")+'</div>'}).join("")+
+  (st.first&&Object.keys(st.a).some(k=>!st.a[k].c)?'<p class="qn">The correct answer is marked in green.</p>':'')+
   (done?'<div class="qr"><span>Score: '+sc+'/'+qs.length+'</span><button type="button" class="btn p" data-share>Share your score</button><button type="button" class="btn s" data-retry>Try again</button></div>':"")};
  box.onclick=e=>{if(e.target.closest("[data-retry]")){st={a:{},first:false};draw();return}
   if(e.target.closest("[data-share]")){const sc=qs.reduce((n,q,i)=>n+(st.a[i]&&st.a[i].c?1:0),0),C=(window.COURSES||[]).find(x=>x.code===code),ti=C?C.t:"a masterclass";shareBox("I scored "+sc+"/"+qs.length+" in the quiz for “"+m[2]+"” on the NUASA Library "+ti+". #nuasalibrary #masterclass",location.origin+location.pathname);return}
   const b=e.target.closest(".qo");if(!b||b.disabled)return;const i=+b.dataset.i;if(st.a[i])return;const o=ops[i][+b.dataset.k];st.a[i]={t:o.t,c:o.ok};
   if(Object.keys(st.a).length===qs.length){const sc=qs.reduce((n,q,j)=>n+(st.a[j].c?1:0),0),all=rd(),p=all[id];all[id]={b:p?Math.max(p.b,sc):sc,n:(p?p.n:0)+1};wr(all)}draw()};
- const p0=rd()[id];st.first=!p0;draw()};
+ const p0=rd()[id];st.first=!p0||!p0.n;draw()};
 })();
 </script>
 <script>
