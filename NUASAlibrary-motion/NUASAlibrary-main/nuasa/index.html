@@ -2754,6 +2754,7 @@ function certBox(i){const c=COURSES[i],all=mcr(),d=all[c.pl]||{},cert=d.cert,nm=
 (function(){const v=new URLSearchParams(location.search).get("verify");if(!v)return;setTimeout(async()=>{let r=null;try{const q=await sb.rpc("verify_certificate",{cid:v.trim().toUpperCase()});r=q.data&&(Array.isArray(q.data)?q.data[0]:q.data)}catch(e){}
  openModal(mh(r?"Certificate verified":"Certificate not found")+'<div style="padding-top:14px">'+(r?'<p style="font-size:18px"><b>'+esc2(r.name)+'</b> completed <b>'+esc2(r.course)+'</b> on '+new Date(r.issued_at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+'.</p><p class="note" style="margin-top:8px">Certificate ID '+esc2(v)+'</p>':'<p class="mut">No certificate with ID '+esc2(v)+' was issued by NUASA. Check the ID and try again.</p>')+'</div>')},800)})();
 function crView(i){const c=COURSES[i],un=ul(),o=un.some(k=>k.indexOf(c.pl+"@")===0),n=c.mods.reduce((a,m)=>a+m.t.length,0);
+ if(o&&c.r2){mcWatch(i,null);return}
  const draw=q=>{q=q.trim().toLowerCase();const hl=x=>{const e=esc2(x);if(!q)return e;const j=x.toLowerCase().indexOf(q);return j<0?e:esc2(x.slice(0,j))+"<mark>"+esc2(x.slice(j,j+q.length))+"</mark>"+esc2(x.slice(j+q.length))};
   let hits=0;const h=c.mods.map((m,mi)=>{const lv=lvOf(m),ts=m.t.map((x,k)=>[x,k]).filter(([x])=>!q||x.toLowerCase().indexOf(q)>-1||m.n.toLowerCase().indexOf(q)>-1);hits+=ts.length;if(!ts.length)return"";return '<details class="mod" '+(q||mi===0?"open":"")+'><summary><span class="mn">'+(mi+1)+'</span><span class="mt">'+hl(m.n)+'</span><em>'+m.t.length+' lessons'+(lv<m.t.length?(lv?' · '+lv+' live':' · soon'):'')+'</em></summary><ul class="tl">'+ts.map(([x,k])=>'<li'+(o&&c.r2&&k<lv?' data-lv="'+(c.mods.slice(0,mi).reduce((q,m2)=>q+lvOf(m2),0)+k)+'" role="button" tabindex="0"':'')+'><i></i>'+(c.vids?'<b style="font-weight:600;margin-right:6px">'+(mi+1)+'.'+(k+1)+'</b>':'')+hl(x)+(c.vids&&k>=lv?' <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:rgba(120,120,120,.16);white-space:nowrap">Coming soon</span>':'')+'</li>').join("")+'</ul></details>'}).join("");
   g("cvL").innerHTML=h||'<p class="note" style="padding:16px 0">No topic matches that search.</p>'};
@@ -2782,6 +2783,7 @@ function rvList(i){const c=COURSES[i],r=RV[c.pl]||[],a=rvAgg(c.pl),el=g("cpRv");
 let cpRate=0;
 function crPageClose(back){const p=g("cpg");if(!p)return;p.remove();document.body.style.overflow="";if(back&&location.hash.indexOf("#course-")===0)history.back()}
 function crPage(i){crPageClose();const c=COURSES[i],x=CRX[c.code]||{},o=ul().some(k=>k.indexOf(c.pl+"@")===0),t=esc2(c.t);cpRate=0;
+ if(o&&c.r2){mcWatch(i,null);return}
  const tl=c.mods.reduce((a,m)=>a+m.t.length,0),lv=c.mods.reduce((a,m)=>a+lvOf(m),0),dur=x.dur||[],pv=c.vids?(x.preview||[]):[];
  const mins=dur.reduce((a,d)=>{const p=d.split(":");return a+(+p[0])*60+(+p[1])},0),vt=mins?Math.round(mins/60)+" min":"";
  let off=0;const mods=c.mods.map((m,mi)=>{const base=off,l=lvOf(m);off+=l;
