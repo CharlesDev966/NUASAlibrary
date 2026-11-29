@@ -2567,6 +2567,9 @@ link.onclick=async e=>{e.preventDefault();if(typeof od==="function")od(false);
 .mcQz .qo.ok{border-color:var(--g);background:rgba(34,197,94,.14)}
 .mcQz .qo.bad{border-color:var(--r);background:rgba(239,68,68,.12)}
 .mcQz .qo:disabled{cursor:default}
+.mcQz .qo.rv{border-color:var(--g);background:rgba(34,197,94,.14)}
+#crg article:not(.mcOpen) .mcQz{display:none!important}
+.mcQz .qn{font-size:13px;color:var(--mut);margin:0 0 10px}
 .mcQz .qr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600}
 .mcQz .qr button{height:38px}
 </style>
@@ -2575,23 +2578,28 @@ const MCQ={"XL-4821":{"1.1":[["What is a single box in the Excel grid called?",[
 (function(){
 const KEY="nuasa_quiz",rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}},wr=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}},esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-const shuf=(a,seed)=>{const r=a.map((v,i)=>[v,i,hs(seed+"|"+i)]).sort((x,y)=>x[2]-y[2]);return r.map(x=>x[0])};
+const shuf=(a,seed)=>a.map((v,i)=>[v,hs(seed+"|"+i)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+function shareBox(text,url){const t=encodeURIComponent(text),u=encodeURIComponent(url);
+ openModal(mh("Share your score","Post it with #nuasalibrary")+'<div style="display:grid;gap:10px;padding-top:14px"><p class="note" id="shTxt" style="padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--fg)">'+esc(text)+'</p><a class="btn p" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text='+t+'&url='+u+'">Post on X</a><a class="btn p" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+u+'&quote='+t+'&hashtag=%23nuasalibrary">Share on Facebook</a><button type="button" class="btn s" id="shCp">Copy text</button></div>');
+ const c=document.getElementById("shCp");if(c)c.onclick=()=>{try{navigator.clipboard.writeText(text+" "+url);toast("Copied to clipboard.")}catch(e){toast("Could not copy.")}}}
 window.mcQuizShow=function(code,label,el){
  const art=el&&el.closest("article");if(!art)return;const mt=art.querySelector(".mcT");if(!mt)return;
  let box=art.querySelector(".mcQz");if(!box){box=document.createElement("div");box.className="mcQz";mt.after(box)}
- const m=/^(\d+\.\d+)\s/.exec(label||"");const qs=m&&MCQ[code]&&MCQ[code][m[1]];
+ const m=/^(\d+\.\d+)\s+(.*)$/.exec(label||"");const qs=m&&MCQ[code]&&MCQ[code][m[1]];
  if(!qs){box.style.display="none";box.innerHTML="";return}
  box.style.display="";const id=code+":"+m[1];let st={a:{}};
- const draw=()=>{const saved=rd()[id],done=Object.keys(st.a).length===qs.length,sc=qs.reduce((n,q,i)=>n+(st.a[i]!=null&&st.a[i].c?1:0),0);
-  box.innerHTML='<h4>Lesson quiz</h4><div class="qs">'+qs.length+' questions'+(saved!=null?' · Best score: '+saved.b+'/'+qs.length:'')+'</div>'+
-  qs.map((q,i)=>{const op=shuf(q[1].map((t,k)=>({t,ok:k===0})),id+i),a=st.a[i];
-   return '<div class="qb"><p class="qq">'+(i+1)+'. '+esc(q[0])+'</p>'+op.map((o,k)=>'<button type="button" class="qo'+(a?(o.ok?' ok':(a.t===o.t?' bad':'')):'')+'" data-i="'+i+'" data-k="'+k+'" '+(a?'disabled':'')+'><b>'+"ABCD"[k]+'</b><span>'+esc(o.t)+'</span></button>').join("")+'</div>'}).join("")+
-  (done?'<div class="qr"><span>Score: '+sc+'/'+qs.length+'</span><button type="button" class="btn s" data-retry>Try again</button></div>':"");
-  box._op=qs.map((q,i)=>shuf(q[1].map((t,k)=>({t,ok:k===0})),id+i))};
- box.onclick=e=>{const r=e.target.closest("[data-retry]");if(r){st={a:{}};draw();return}
-  const b=e.target.closest(".qo");if(!b||b.disabled)return;const i=+b.dataset.i,o=box._op[i][+b.dataset.k];if(st.a[i])return;st.a[i]={t:o.t,c:o.ok};
-  if(Object.keys(st.a).length===qs.length){const sc=qs.reduce((n,q,j)=>n+(st.a[j].c?1:0),0),all=rd(),p=all[id];if(!p||sc>p.b)all[id]={b:sc};wr(all)}draw()};
- draw()};
+ const ops=qs.map((q,i)=>shuf(q[1].map((t,k)=>({t,ok:k===0})),id+i));
+ const draw=()=>{const sv=rd()[id],done=Object.keys(st.a).length===qs.length,sc=qs.reduce((n,q,i)=>n+(st.a[i]&&st.a[i].c?1:0),0),rev=done&&st.first&&sc<qs.length;
+  box.innerHTML='<h4>Lesson quiz</h4><div class="qs">'+qs.length+' questions'+(sv?' · Best score: '+sv.b+'/'+qs.length:'')+'</div>'+
+  qs.map((q,i)=>{const a=st.a[i];
+   return '<div class="qb"><p class="qq">'+(i+1)+'. '+esc(q[0])+'</p>'+ops[i].map((o,k)=>'<button type="button" class="qo'+(a&&a.t===o.t?(o.ok?' ok':' bad'):(rev&&o.ok?' rv':''))+'" data-i="'+i+'" data-k="'+k+'" '+(a?'disabled':'')+'><b>'+"ABCD"[k]+'</b><span>'+esc(o.t)+'</span></button>').join("")+'</div>'}).join("")+
+  (rev?'<p class="qn">The correct answers are marked in green.</p>':'')+
+  (done?'<div class="qr"><span>Score: '+sc+'/'+qs.length+'</span><button type="button" class="btn p" data-share>Share your score</button><button type="button" class="btn s" data-retry>Try again</button></div>':"")};
+ box.onclick=e=>{if(e.target.closest("[data-retry]")){st={a:{},first:false};draw();return}
+  if(e.target.closest("[data-share]")){const sc=qs.reduce((n,q,i)=>n+(st.a[i]&&st.a[i].c?1:0),0),C=(window.COURSES||[]).find(x=>x.code===code),ti=C?C.t:"a masterclass";shareBox("I scored "+sc+"/"+qs.length+" in the quiz for “"+m[2]+"” on the NUASA Library "+ti+". #nuasalibrary #masterclass",location.origin+location.pathname);return}
+  const b=e.target.closest(".qo");if(!b||b.disabled)return;const i=+b.dataset.i;if(st.a[i])return;const o=ops[i][+b.dataset.k];st.a[i]={t:o.t,c:o.ok};
+  if(Object.keys(st.a).length===qs.length){const sc=qs.reduce((n,q,j)=>n+(st.a[j].c?1:0),0),all=rd(),p=all[id];all[id]={b:p?Math.max(p.b,sc):sc,n:(p?p.n:0)+1};wr(all)}draw()};
+ const p0=rd()[id];st.first=!p0;draw()};
 })();
 </script>
 <script>
