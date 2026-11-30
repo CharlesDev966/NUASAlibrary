@@ -6,7 +6,7 @@ async function loadPrep(){if(!sb)return;try{const {data,error}=await sb.from("pr
 function rpx(){const g=$("#clg");if(!g)return;const lv=LVLS[pxe]||[];const atsOn=typeof atsPanel==="function"&&atsPanel();
  $("#clx").innerHTML=["ATS","ICAN","CITN"].map(k=>`<button class="${pxe===k?"on":""}" data-pxe="${k}">${k} Study Center</button>`).join("");
  $("#clh").innerHTML=`<p class="note" style="margin:0 0 16px"><b style="color:var(--fg)">${pxe} Study Center</b> · ${esc(CENTERS[pxe])}. Levels: ${LVLS[pxe].join(", ")}. Videos and study materials are uploaded here.</p>${isAdmin()?`<button class="btn p" data-pxadd style="margin:-4px 0 16px">Upload to ${pxe} Study Center</button>`:""}`;
- $("#cll").innerHTML=lv.length?["all",...lv].map(l=>`<button class="${pxl===l?"on":""}" data-pxl="${esc(l)}">${l==="all"?"All levels":esc(l)}</button>`).join(""):"";
+ $("#cll").innerHTML=lv.length?["all",...lv].map(l=>`<button class="${pxl===l?"on":""}" data-pxl="${esc(l)}">${l==="all"?"All levels":pxe==="ATS"&&l==="Foundation"?"ATS 1":esc(l)}</button>`).join(""):"";
  $("#clAdd").style.display=isAdmin()?"":"none";
  const L=S.prep.filter(p=>p.exam===pxe&&(pxl==="all"||p.level===pxl));
  g.innerHTML=L.length?L.map(p=>`<div class="card cc"><div style="display:flex;justify-content:space-between;gap:8px"><span class="pill"><i style="background:${CCOL[p.exam]||"#3b82f6"};box-shadow:none"></i>${esc(p.exam)} · ${esc(p.level)}</span>${CLASSES_FREE?'<span class="note" style="color:var(--g);font-weight:600">Free</span>':""}</div>
