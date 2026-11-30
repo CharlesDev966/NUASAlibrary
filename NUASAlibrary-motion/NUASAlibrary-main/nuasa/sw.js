@@ -1,5 +1,5 @@
 /* NUASA Library service worker. Bump VERSION to force clients to refresh cached files. */
-const VERSION = "v29";
+const VERSION = "v30";
 const SHELL = "nuasa-shell-" + VERSION;
 const ASSETS = "nuasa-assets-" + VERSION;
 const FILES = "nuasa-files"; // files students saved for offline. Never deleted by updates.
@@ -7,7 +7,65 @@ const PRECACHE = ["/", "/offline.html", "/manifest.webmanifest", "/icons/icon-19
 // Public, read-only library data that may be shown offline (never user, profile, pending-review or CBT question data: CBT is a paid feature, so it always goes to the network).
 const DATA = /^\/rest\/v1\/(courses|notebooks|prep_classes|opportunities|resources)(\?|$)/;
 
-const EXTRA = ["/pj-home.css", "/pj-study.js", "/pj-doc.js", "/vlib.js", "/vlib.css"]; // Project AI files, cached one by one so a missing upload can never block an update
+const EXTRA = [
+  "/css/admin.css",
+  "/css/ats.css",
+  "/css/base.css",
+  "/css/community.css",
+  "/css/components.css",
+  "/css/drawer.css",
+  "/css/mcq.css",
+  "/css/motion.css",
+  "/css/notifications.css",
+  "/css/pj-home.css",
+  "/css/pj-kin.css",
+  "/css/polish.css",
+  "/css/project-ai.css",
+  "/css/responsive.css",
+  "/css/rich-layer.css",
+  "/css/subscription.css",
+  "/css/vlib.css",
+  "/js/pj-consent.js",
+  "/js/pj-doc.js",
+  "/js/pj-feedback.js",
+  "/js/pj-kin.js",
+  "/js/pj-study.js",
+  "/js/vlib.js",
+  "/js/app/access.js",
+  "/js/app/admin-console.js",
+  "/js/app/admin.js",
+  "/js/app/ats-panel.js",
+  "/js/app/auth.js",
+  "/js/app/calculator.js",
+  "/js/app/cbt.js",
+  "/js/app/certifications.js",
+  "/js/app/community.js",
+  "/js/app/config.js",
+  "/js/app/files.js",
+  "/js/app/library.js",
+  "/js/app/masterclass.js",
+  "/js/app/menu.js",
+  "/js/app/opportunities.js",
+  "/js/app/preview.js",
+  "/js/app/project-ai.js",
+  "/js/app/project-referrals.js",
+  "/js/app/pwa.js",
+  "/js/app/qbank-import.js",
+  "/js/app/supabase.js",
+  "/js/app/upload.js",
+  "/js/app/visit-tracker.js",
+  "/js/config/tailwind-config.js",
+  "/js/data/ats-courses.js",
+  "/js/data/certificate-images.js",
+  "/js/data/course-details.js",
+  "/js/data/masterclass-modules.js",
+  "/js/data/masterclasses.js",
+  "/js/data/mcq.js",
+  "/js/data/question-bank.js",
+  "/js/ui/dialogs.js",
+  "/js/ui/motion.js",
+  "/js/ui/scroll-progress.js"
+]; // app CSS and scripts, cached one by one so a missing upload can never block an update
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(PRECACHE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
