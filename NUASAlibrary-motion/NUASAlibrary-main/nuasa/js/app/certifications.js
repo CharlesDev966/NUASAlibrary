@@ -1,6 +1,6 @@
 /* Professional Certifications: ATS, ICAN and CITN study centers */
 const CLASSES_FREE=true,LVLS={ATS:["Foundation","Intermediate","Final"],ICAN:["Foundation","Skills","Professional"],CITN:["Foundation","Intermediate","Final"]},CENTERS={ATS:"Accounting Technicians Scheme of West Africa (ATSWA)",ICAN:"Institute of Chartered Accountants of Nigeria",CITN:"Chartered Institute of Taxation of Nigeria"},CCOL={ICAN:"#22c55e",ATS:"#3b82f6",CITN:"#f59e0b"};
-S.prep=[];let pxe="ATS",pxl="all",prepErr=false;
+S.prep=[];let pxe="ATS",pxl="Foundation",prepErr=false;
 const pub=p=>p&&sb?sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl:"";
 async function loadPrep(){if(!sb)return;try{const {data,error}=await sb.from("prep_classes").select("*").order("created_at",{ascending:false});S.prep=data||[];prepErr=!!error}catch(e){prepErr=true}}
 function rpx(){const g=$("#clg");if(!g)return;const lv=LVLS[pxe]||[];const atsOn=typeof atsPanel==="function"&&atsPanel();
@@ -31,7 +31,7 @@ function openPrepForm(){openModal(mh("Add a class")+`<div class="form" style="bo
   try{if(vf)row.video_path=await up(vf);if(mf){row.material_path=await up(mf);row.material_name=mf.name}}catch(e){b.disabled=false;b.textContent="Publish class";return er(e.message)}
   const {error}=await sb.from("prep_classes").insert(row);if(error){b.disabled=false;b.textContent="Publish class";return er(error.message)}closeModal();toast("Class published.");await loadPrep();rpx()}}
 document.addEventListener("click",async e=>{const g=a=>e.target.closest(`[data-${a}]`)?.dataset[a],ex=g("pxe"),lv=g("pxl"),w=g("pxw"),m=g("pxm"),d=g("pxd");
- if(ex){pxe=ex;pxl="all";rpx()}if(lv){pxl=lv;rpx()}if(e.target.closest("#clAdd,[data-pxadd]"))openPrepForm();
+ if(ex){pxe=ex;pxl=ex==="ATS"?"Foundation":"all";rpx()}if(lv){pxl=lv;rpx()}if(e.target.closest("#clAdd,[data-pxadd]"))openPrepForm();
  if(w)watch(S.prep.find(x=>x.id===w));if(m){const p=S.prep.find(x=>x.id===m);saveUrl(pub(p.material_path),matName(p))}
  if(d){if(!await dconfirm("Delete this class and its files?"))return;const p=S.prep.find(x=>x.id===d),fl=[p.video_path,p.material_path].filter(Boolean);if(fl.length)await sb.storage.from(BUCKET).remove(fl);const {error}=await sb.from("prep_classes").delete().eq("id",d);if(error)return toast(error.message);toast("Deleted.");await loadPrep();rpx()}});
 
