@@ -88,7 +88,7 @@ async function topicsMode(res, user, body) {
    PROJECT AI v2: department format writer
    Format measured from the department project file (Chapters 1 to 3) and the earlier Chapters 4 and 5.
    ==================================================================================================== */
-const STUDY = require("../pj-study.js");
+const STUDY = require("../js/pj-study.js");
 
 const SYSTEM = `You write final year project drafts for the Department of Accounting, University of Uyo. Every draft follows the department's project format exactly. You write one part at a time, and the parts are joined into one clean document, so follow each brief to the letter.
 

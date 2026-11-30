@@ -1,6 +1,6 @@
 /* Builds the Project AI home screen:
    1) expands the markers in pj-home.src.html (3D icons, logo, splash letters) into pj-home.html
-   2) compiles Tailwind into ../pj-home.css (only the classes used)
+   2) compiles Tailwind into ../css/pj-home.css (only the classes used)
    Run:  node tools/build-home.js     (needs: npm i -D tailwindcss@3 in the tools folder) */
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const dir = __dirname, root = path.join(dir, "..");
@@ -35,9 +35,9 @@ let html = fs.readFileSync(path.join(dir, "pj-home.src.html"), "utf8")
   .replace("<!--@LOGO_BIG-->", logo(84, true)).replace("<!--@LOGO_SM-->", logo(36, false)).replace("<!--@LETTERS-->", letters);
 html = html.replace(/<!--(?!@)[\s\S]*?-->/g, "");   /* drop authoring comments */
 fs.writeFileSync(path.join(dir, "pj-home.html"), html);
-cp.execFileSync(path.join(dir, "node_modules/.bin/tailwindcss"), ["-c", path.join(dir, "tailwind.config.js"), "-i", path.join(dir, "input.css"), "-o", path.join(root, "pj-home.css"), "--minify"], { stdio: "inherit", cwd: dir });
+cp.execFileSync(path.join(dir, "node_modules/.bin/tailwindcss"), ["-c", path.join(dir, "tailwind.config.js"), "-i", path.join(dir, "input.css"), "-o", path.join(root, "css", "pj-home.css"), "--minify"], { stdio: "inherit", cwd: dir });
 /* 3) put the finished home screen into index.html between the PJ-HOME markers */
 const idx = path.join(root, "index.html"), page = fs.readFileSync(idx, "utf8"), a = page.indexOf("<!--PJ-HOME-START-->"), b = page.indexOf("<!--PJ-HOME-END-->");
 if (a < 0 || b < 0) throw new Error("PJ-HOME markers not found in index.html");
 fs.writeFileSync(idx, page.slice(0, a) + '<!--PJ-HOME-START--><template id="pjHomeTpl">' + html + "</template>" + page.slice(b));
-console.log("pj-home.html", (html.length / 1024).toFixed(1) + " KB;  pj-home.css", (fs.statSync(path.join(root, "pj-home.css")).size / 1024).toFixed(1) + " KB");
+console.log("pj-home.html", (html.length / 1024).toFixed(1) + " KB;  pj-home.css", (fs.statSync(path.join(root, "css", "pj-home.css")).size / 1024).toFixed(1) + " KB");
