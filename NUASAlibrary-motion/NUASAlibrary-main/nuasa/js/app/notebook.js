@@ -146,7 +146,64 @@
 
   /* ---------- studio output renderers ---------- */
   const terms = a => a && a.length ? '<h5>Key terms</h5><dl class="nbDl">' + a.map(t => "<dt>" + E(t.term) + "</dt><dd>" + E(t.meaning) + "</dd>").join("") + "</dl>" : "";
-  const LBL = { summary: "Summary", guide: "Study guide", faq: "FAQ", quiz: "Quiz", cards: "Flashcards" };
+  const LBL = { summary: "Summary", guide: "Study guide", faq: "FAQ", quiz: "Quiz", cards: "Flashcards", lecture: "Audio lecture", talk: "Audio discussion" };
+
+  /* ---------- audio notes: the AI writes the script, the device reads it aloud (Web Speech, free, no audio files) ---------- */
+  const AU = { i: -1, seg: 0, sent: 0, playing: false, rate: 1, tok: 0, rateI: 1 }, RATES = [0.85, 1, 1.2, 1.5];
+  const hasTTS = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  let VOX = [];
+  const loadVox = () => { try { VOX = speechSynthesis.getVoices() || []; } catch (e) { VOX = []; } };
+  if (hasTTS()) { loadVox(); try { speechSynthesis.addEventListener("voiceschanged", loadVox); } catch (e) {} }
+  function voiceFor(who) {
+    const en = VOX.filter(v => /^en[-_]/i.test(v.lang)); if (!en.length) return null;
+    const sc = v => (/en[-_]NG/i.test(v.lang) ? 0 : /en[-_]GB/i.test(v.lang) ? 1 : /en[-_]US/i.test(v.lang) ? 2 : 3) - (/natural|google|premium|enhanced|online/i.test(v.name) ? .5 : 0);
+    const sorted = en.slice().sort((a, b) => sc(a) - sc(b)), A = sorted[0];
+    if (who !== "B") return A; return sorted.find(v => v.name !== A.name && v.lang === A.lang) || sorted.find(v => v.name !== A.name) || A;
+  }
+  const sentences = t => (String(t).match(/[^.!?]+[.!?]*\s*/g) || [String(t)]).map(x => x.trim()).filter(Boolean);
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  function auStop(keep) { AU.playing = false; AU.tok++; if (hasTTS()) try { speechSynthesis.cancel(); } catch (e) {} if (!keep) { AU.i = -1; AU.seg = 0; AU.sent = 0; } auPaint(); }
+  function auSpeak() {
+    const m = ST.msgs[AU.i]; if (!m || !m.data || !AU.playing) return;
+    const segs = m.data.segments;
+    if (AU.seg >= segs.length) { AU.playing = false; AU.seg = 0; AU.sent = 0; return auPaint(); }
+    const sn = sentences(segs[AU.seg].text); if (AU.sent >= sn.length) { AU.seg++; AU.sent = 0; auPaint(); return auSpeak(); }
+    const my = ++AU.tok, u = new SpeechSynthesisUtterance(sn[AU.sent]), v = voiceFor(segs[AU.seg].who);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.rate = AU.rate; if (m.kind === "talk" && segs[AU.seg].who === "B" && (!v || v === voiceFor("A"))) u.pitch = 1.25;
+    u.onend = () => { if (my !== AU.tok || !AU.playing) return; AU.sent++; auSpeak(); };
+    u.onerror = e => { if (my !== AU.tok) return; if (e.error === "canceled" || e.error === "interrupted") return; AU.playing = false; auPaint(); toast("This device could not play the voice. Try Chrome, or read the transcript."); };
+    try { speechSynthesis.speak(u); } catch (e) { AU.playing = false; } auPaint();
+  }
+  function auPlay(i, seg) {
+    if (!hasTTS()) return toast("This browser cannot read aloud. Use Chrome or read the transcript.");
+    const m = ST.msgs[i]; if (!m || !m.data) return;
+    if (AU.i === i && AU.playing && seg === undefined) return auStop(true);                 /* pause: keeps the place */
+    if (AU.i !== i) { AU.i = i; AU.seg = 0; AU.sent = 0; }
+    if (seg !== undefined) { AU.seg = seg; AU.sent = 0; }
+    try { speechSynthesis.cancel(); } catch (e) {} AU.tok++; AU.playing = true; auPaint(); setTimeout(auSpeak, 80);
+  }
+  function auStep(i, d) { const m = ST.msgs[i]; if (!m || !m.data) return; const n = m.data.segments.length, k = Math.max(0, Math.min(n - 1, (AU.i === i ? AU.seg : 0) + d)); if (AU.i === i && AU.playing) auPlay(i, k); else { AU.i = i; AU.seg = k; AU.sent = 0; auPaint(); } }
+  function auRate() { AU.rateI = (AU.rateI + 1) % RATES.length; AU.rate = RATES[AU.rateI]; if (AU.playing) auPlay(AU.i, AU.seg); else auPaint(); }
+  function auPaint() {
+    root.querySelectorAll(".nbAu").forEach(el => {
+      const i = +el.dataset.i, cur = AU.i === i, m = ST.msgs[i], n = m && m.data ? m.data.segments.length : 0;
+      el.querySelector(".nbAuPlay").innerHTML = cur && AU.playing ? PAUSE : PLAY;
+      el.querySelector(".nbAuPlay").setAttribute("aria-label", cur && AU.playing ? "Pause" : "Play");
+      el.querySelector(".nbAuRate").textContent = AU.rate + "x";
+      el.querySelector(".nbAuPos").textContent = "Part " + ((cur ? AU.seg : 0) + 1) + " of " + n;
+      el.querySelectorAll(".nbAuTx li").forEach((li, k) => li.classList.toggle("cur", cur && k === AU.seg));
+      const nt = el.querySelector(".nbAuNote"); if (nt) nt.hidden = hasTTS();
+      if (cur && AU.playing) { const li = el.querySelector(".nbAuTx li.cur"), box = el.querySelector(".nbAuTx"); if (li && box) box.scrollTop = Math.max(0, li.offsetTop - box.offsetTop - 20); }
+    });
+  }
+  function auHtml(m, i) {
+    const cur = AU.i === i, talk = m.kind === "talk";
+    return (m.data.title ? "<h4>" + E(m.data.title) + "</h4>" : "") + '<div class="nbAu" data-i="' + i + '"><div class="nbAuBar"><button type="button" class="nbAuB" data-au="prev" aria-label="Previous part"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button type="button" class="nbAuPlay" data-au="play" aria-label="Play">' + (cur && AU.playing ? PAUSE : PLAY) + '</button><button type="button" class="nbAuB" data-au="next" aria-label="Next part"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><button type="button" class="nbAuRate" data-au="rate" aria-label="Speed">' + AU.rate + 'x</button><span class="nbAuPos">Part ' + ((cur ? AU.seg : 0) + 1) + " of " + m.data.segments.length + "</span></div>"
+      + '<p class="nbAuNote"' + (hasTTS() ? " hidden" : "") + ">This browser cannot read aloud. Use Chrome to listen, or read the transcript below.</p>"
+      + '<ol class="nbAuTx">' + m.data.segments.map((g, k) => '<li data-as="' + i + ":" + k + '" class="' + (cur && k === AU.seg ? "cur" : "") + '">' + (talk ? "<b>" + (g.who === "B" ? "Host B" : "Host A") + "</b>" : "") + E(g.text) + "</li>").join("") + "</ol>"
+      + '<div class="nbAuAct"><button type="button" data-au="copy">Copy transcript</button><span>Plays on this device. Keep the screen on while listening.</span></div></div>';
+  }
   function studioHtml(m, i) {
     const d = m.data; let h = "";
     if (m.kind === "summary") h = "<p>" + E(d.overview) + "</p><h5>Key points</h5><ul>" + d.key_points.map(x => "<li>" + E(x) + "</li>").join("") + "</ul>" + terms(d.terms);
@@ -155,7 +212,8 @@
     else if (m.kind === "quiz") {
       m.picks = m.picks || {}; const done = Object.keys(m.picks).length === d.questions.length, score = d.questions.filter((q, k) => m.picks[k] === q.answer).length;
       h = d.questions.map((q, k) => { const p = m.picks[k]; return '<div class="nbQz"><p><b>' + (k + 1) + ".</b> " + E(q.q) + "</p>" + q.options.map((o, j) => '<button type="button" class="nbOp' + (p === undefined ? "" : j === q.answer ? " ok" : j === p ? " bad" : " dim") + '" data-q="' + i + ":" + k + ":" + j + '"' + (p === undefined ? "" : " disabled") + "><i>" + "ABCD"[j] + "</i>" + E(o) + "</button>").join("") + (p !== undefined ? '<div class="nbWhy">' + (p === q.answer ? "Correct. " : "Not quite. ") + E(q.why) + "</div>" : "") + "</div>"; }).join("") + (done ? '<div class="nbScore">You scored ' + score + " out of " + d.questions.length + ".</div>" : "");
-    } else if (m.kind === "cards") { m.flip = m.flip || {}; h = '<div class="nbCards">' + d.cards.map((c, k) => '<button type="button" class="nbFc' + (m.flip[k] ? " fl" : "") + '" data-f="' + i + ":" + k + '"><small>' + (m.flip[k] ? "Answer" : "Tap to flip") + "</small><span>" + E(m.flip[k] ? c.back : c.front) + "</span></button>").join("") + "</div>"; }
+    } else if (m.kind === "lecture" || m.kind === "talk") h = auHtml(m, i);
+    else if (m.kind === "cards") { m.flip = m.flip || {}; h = '<div class="nbCards">' + d.cards.map((c, k) => '<button type="button" class="nbFc' + (m.flip[k] ? " fl" : "") + '" data-f="' + i + ":" + k + '"><small>' + (m.flip[k] ? "Answer" : "Tap to flip") + "</small><span>" + E(m.flip[k] ? c.back : c.front) + "</span></button>").join("") + "</div>"; }
     return '<div class="nbSt"><div class="nbStH"><b>' + LBL[m.kind] + "</b>" + (m.focus ? "<span>Focus: " + E(m.focus) + "</span>" : "") + "</div>" + h + "</div>";
   }
 
@@ -238,7 +296,7 @@
       + '<div class="nbPaste" id="nbPaste" hidden><input class="inp" id="nbPT" placeholder="Title (optional)" maxlength="80"><textarea class="inp" id="nbPX" rows="6" placeholder="Paste lecture notes or text here"></textarea><button type="button" class="btn p" data-nb="pasteGo" style="height:42px">Add notes</button></div>'
       + '<p class="nbFine">Your own files stay on this device. Only the few passages that match each question are sent to the AI.</p></div></aside>'
       + '<main class="nbMain"><div class="nbFeed" id="nbFeed" aria-live="polite"></div><div class="nbDock"><div class="nbTools" id="nbTools"><span>Make</span>'
-      + ["summary:Summary", "guide:Study guide", "faq:FAQ", "quiz:Quiz", "cards:Flashcards"].map(x => { const [k, l] = x.split(":"); return '<button type="button" data-k="' + k + '">' + l + "</button>"; }).join("")
+      + ["lecture:Audio lecture", "talk:Audio discussion", "summary:Summary", "guide:Study guide", "faq:FAQ", "quiz:Quiz", "cards:Flashcards"].map(x => { const [k, l] = x.split(":"); return '<button type="button" data-k="' + k + '">' + l + "</button>"; }).join("")
       + '<button type="button" class="nbFx" data-nb="focus">Focus…</button></div><div class="nbFocusW" id="nbFocusW" hidden><input class="inp" id="nbFocus" maxlength="140" placeholder="Optional: only use passages about… (e.g. depreciation methods)"></div>'
       + '<div class="nbBar"><textarea id="nbIn" rows="1" maxlength="600" placeholder="Choose a source first…" aria-label="Ask a question"></textarea><button type="button" id="nbSend" class="nbSend" aria-label="Send"></button></div>'
       + '<p class="nbFine nbC2">Answers come only from your selected sources and can still be wrong. Check important points in the original material.</p></div></main></div>';
@@ -253,7 +311,7 @@
   function send() { if (ST.busy) { ST.ctl && ST.ctl.abort(); return; } const i = $1("#nbIn"), v = i.value; i.value = ""; i.style.height = "auto"; ask(v); }
   function open_srcs(on) { ST.srcOpen = on === undefined ? !ST.srcOpen : on; $1("#nbSide").classList.toggle("open", ST.srcOpen); }
   function switchCourse(id) {
-    if (ST.ctl) ST.ctl.abort(); save(); ST.course = id; const keepOwn = ST.srcs.filter(s => s.own); ST.srcs = keepOwn; const on = restore(); syncSrcs();
+    if (ST.ctl) ST.ctl.abort(); auStop(); save(); ST.course = id; const keepOwn = ST.srcs.filter(s => s.own); ST.srcs = keepOwn; const on = restore(); syncSrcs();
     ST.srcs.forEach(s => { if (s.res && on.includes(s.id) && supported(s)) { s.on = true; loadSrc(s); } }); $1("#nbCourse").value = id; paintAll(); paintFeed("end");
   }
   function onChange(e) { const t = e.target; if (t.dataset && t.dataset.s) toggle(t.dataset.s); }
@@ -261,7 +319,7 @@
     const t = e.target; let b;
     if ((b = t.closest("[data-nb]"))) { const a = b.dataset.nb;
       if (a === "close") close(); else if (a === "srcs") open_srcs();
-      else if (a === "clear") { if (ST.ctl) ST.ctl.abort(); ST.msgs = []; save(); paintAll(); }
+      else if (a === "clear") { if (ST.ctl) ST.ctl.abort(); auStop(); ST.msgs = []; save(); paintAll(); }
       else if (a === "paste") { $1("#nbPaste").hidden = !$1("#nbPaste").hidden; }
       else if (a === "pasteGo") { addPaste($1("#nbPT").value, $1("#nbPX").value); $1("#nbPX").value = ""; $1("#nbPT").value = ""; $1("#nbPaste").hidden = true; }
       else if (a === "focus") { ST.studioOpen = !ST.studioOpen; paintDock(); if (ST.studioOpen) $1("#nbFocus").focus(); }
@@ -272,6 +330,11 @@
     if ((b = t.closest("[data-ask]"))) return ask(b.dataset.ask);
     if ((b = t.closest(".nbC"))) { const box = b.closest(".nbA"), d = box && box.querySelector(".nbSrc"); if (d) { d.open = true; const x = d.querySelector('[data-e="' + b.dataset.c + '"]'); if (x) { d.querySelectorAll(".nbEx").forEach(y => y.classList.remove("hi")); x.classList.add("hi"); x.scrollIntoView({ block: "nearest", behavior: "smooth" }); } } return; }
     if ((b = t.closest("[data-q]"))) { const [i, k, j] = b.dataset.q.split(":").map(Number), m = ST.msgs[i]; if (m && m.kind === "quiz") { m.picks = m.picks || {}; if (m.picks[k] === undefined) { m.picks[k] = j; paintFeed(); save(); } } return; }
+    if ((b = t.closest("[data-au]"))) { const box = b.closest(".nbAu"), i = box ? +box.dataset.i : -1, a = b.dataset.au;
+      if (a === "play") auPlay(i); else if (a === "prev") auStep(i, -1); else if (a === "next") auStep(i, 1); else if (a === "rate") auRate();
+      else if (a === "copy") { const m = ST.msgs[i]; if (m && m.data) { const tx = m.data.segments.map(g => (m.kind === "talk" ? (g.who === "B" ? "Host B: " : "Host A: ") : "") + g.text).join("\n\n"); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => toast("Transcript copied."), () => toast("Could not copy.")); } }
+      return; }
+    if ((b = t.closest("[data-as]"))) { const [i, k] = b.dataset.as.split(":").map(Number); if (hasTTS()) auPlay(i, k); return; }
     if ((b = t.closest("[data-f]"))) { const [i, k] = b.dataset.f.split(":").map(Number), m = ST.msgs[i]; if (m) { m.flip = m.flip || {}; m.flip[k] = !m.flip[k]; paintFeed(); } return; }
   }
   function open(courseId, resId) {
@@ -285,7 +348,7 @@
     ST.srcs.forEach(s => { if (s.res && (on.includes(s.id) || (resId !== undefined && s.id === "r" + resId)) && supported(s)) { s.on = true; loadSrc(s); } });
     paintAll(); paintFeed("end"); if (matchMedia("(max-width:860px)").matches && !ST.srcs.some(s => s.on)) open_srcs(true);
   }
-  function close() { if (ST.ctl) ST.ctl.abort(); save(); root.classList.remove("show"); const o = ["#erp", "#adm", "#pjp"].some(s => document.querySelector(s) && document.querySelector(s).classList.contains("show")); if (!o) document.body.style.overflow = ""; }
+  function close() { if (ST.ctl) ST.ctl.abort(); auStop(); save(); root.classList.remove("show"); const o = ["#erp", "#adm", "#pjp"].some(s => document.querySelector(s) && document.querySelector(s).classList.contains("show")); if (!o) document.body.style.overflow = ""; }
   window.nbkOpen = open;
   document.addEventListener("click", e => { const b = e.target.closest("[data-nbk]"); if (b) { e.preventDefault(); if (typeof od === "function") try { od(false); } catch (x) {} open(b.dataset.nbk === "" ? undefined : b.dataset.nbk); } });
 })();

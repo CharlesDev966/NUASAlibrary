@@ -106,3 +106,18 @@
 @media(prefers-reduced-motion:reduce){#nbk .nbSide{transition:none}#nbk .nbDots i{animation:none}}
 /* "Study with AI" button on resource cards and in the preview window */
 .btn.nbStudy{border-color:var(--g);color:var(--g);background:var(--glow)}.btn.nbStudy:hover{background:var(--g);color:#04130a}
+
+/* audio notes player */
+#nbk .nbAu{margin-top:6px}
+#nbk .nbAuBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#nbk .nbAuPlay{width:48px;height:48px;border-radius:50%;background:var(--g);display:grid;place-items:center}#nbk .nbAuPlay svg{width:22px;height:22px;fill:#04130a}
+#nbk .nbAuB{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center}#nbk .nbAuB:hover{border-color:var(--g)}#nbk .nbAuB svg{width:18px;height:18px;fill:var(--fg)}
+#nbk .nbAuRate{height:34px;min-width:48px;padding:0 10px;border:1px solid var(--line);border-radius:99px;font-weight:700;font-size:13px;color:var(--fg)}
+#nbk .nbAuPos{margin-left:auto;font-size:13px;color:var(--mut)}
+#nbk .nbAuNote{margin:8px 2px 0;font-size:13.5px;color:var(--r)}#nbk .nbAuNote[hidden]{display:none}
+#nbk .nbAuTx{list-style:none;padding:0!important;margin:10px 0 0!important;max-height:340px;overflow:auto;display:grid;gap:4px!important;position:relative}
+#nbk .nbAuTx li{padding:9px 12px;border-radius:11px;cursor:pointer;line-height:1.55;border:1px solid transparent;overflow-wrap:anywhere}
+#nbk .nbAuTx li:hover{background:var(--sub)}#nbk .nbAuTx li.cur{background:var(--glow);border-color:var(--g)}
+#nbk .nbAuTx li b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--g);margin-bottom:2px}
+#nbk .nbAuAct{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mut)}
+#nbk .nbAuAct button{height:34px;padding:0 13px;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:600;color:var(--fg)}
