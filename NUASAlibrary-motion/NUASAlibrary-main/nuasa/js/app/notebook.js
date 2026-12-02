@@ -6,7 +6,7 @@
    4. Study tools (summary, study guide, FAQ, quiz, flashcards) work the same way. */
 (function () {
   "use strict";
-  const root = document.getElementById("nbk"); if (!root) return;
+  let root = document.getElementById("nbk"); if (!root) { root = document.createElement("div"); root.id = "nbk"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Study Notebook"); document.body.appendChild(root); }
   const MAXSRC = 8, MAXPAGES = 250, MAXMB = 40, LSK = "nuasaNb:";
   const $1 = s => root.querySelector(s);
   const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
