@@ -281,6 +281,7 @@
       const r = await post({ mode: "studio", kind, focus, excerpts: toEx(L) }, ST.ctl); if (!r) throw new Error("auth");
       if (!r.ok) throw new Error(await apiErr(r));
       const j = await r.json(), i = ST.msgs.indexOf(ph); ST.msgs[i] = { role: "studio", kind: j.kind, data: j.data, focus };
+      try { if (window.clioSave && (j.kind === "cards" || j.kind === "quiz")) window.clioSave(j.kind, j.data, ST.course, focus); } catch (x) {}
       if (!focus && live().reduce((a, s) => a + s.chunks.length, 0) > L.length * 3) ST.msgs.splice(i + 1, 0, { role: "note", text: "Made from a spread of passages across your sources. Add a focus topic to target one part." });
     } catch (e) { const i = ST.msgs.indexOf(ph); if (e.name === "AbortError" || e.message === "auth") ST.msgs.splice(i - 1, 2); else { ph.live = false; ph.err = e.message || "Could not reach the assistant."; } }
     ST.busy = false; ST.ctl = null; paintAll(); paintFeed("end"); save();
