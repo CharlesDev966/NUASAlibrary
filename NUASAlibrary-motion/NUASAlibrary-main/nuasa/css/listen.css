@@ -116,3 +116,7 @@
   #nlp .nlStage{flex-direction:column;align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){#nlp .nlRecDot:before,#nlp .nlSpin{animation:none}}
+#nlp .nlNotice{margin:14px 0 4px;padding:12px 14px;border:1px solid #d9a441;border-left-width:4px;border-radius:12px;background:rgba(217,164,65,.12);font-size:14px;line-height:1.5}
+#nlp .nlNotice b{display:block;margin-bottom:2px}
+#nlp #nlLevel{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}
+@media (max-width:560px){#nlp #nlLevel{grid-template-columns:repeat(2,1fr)}}

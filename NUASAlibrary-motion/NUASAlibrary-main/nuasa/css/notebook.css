@@ -121,3 +121,14 @@
 #nbk .nbAuTx li b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--g);margin-bottom:2px}
 #nbk .nbAuAct{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mut)}
 #nbk .nbAuAct button{height:34px;padding:0 13px;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:600;color:var(--fg)}
+#nbk .nbAuAct .nbAuDl{background:var(--g);border-color:var(--g);color:#04130a;display:inline-flex;align-items:center}
+#nbk .nbAuAct .nbAuDl:disabled{opacity:.7;cursor:progress}
+#nbk .nbMic{flex:none;width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer}
+#nbk .nbMic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nbk .nbMic:hover:not(:disabled){border-color:var(--g)}#nbk .nbMic:disabled{opacity:.5}
+#nbk .nbMic.rec{background:#e5484d;border-color:#e5484d;color:#fff;animation:nbRec 1.2s ease-in-out infinite}
+#nbk .nbMic.wk{border-style:dashed;animation:nbRec 1.4s ease-in-out infinite}
+@keyframes nbRec{50%{box-shadow:0 0 0 6px rgba(229,72,77,.22)}}
+#nbk .nbVoiceRow{margin-top:8px}#nbk .nbVoiceRow .btn.rec{background:#e5484d;border-color:#e5484d;color:#fff}
+#nbk .nbVs{margin:8px 2px 0;font-size:13.5px;color:var(--g);font-weight:600}#nbk .nbVs[hidden]{display:none}
+#nbk .nbVn{margin-top:10px}#nbk .nbVn b{color:var(--fg)}

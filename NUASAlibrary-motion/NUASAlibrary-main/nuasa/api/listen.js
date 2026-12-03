@@ -67,7 +67,7 @@ async function logUsage(user, kind, seconds) {
 // Phrases Whisper invents on silence or noise (common in its training data). Dropped when they stand alone.
 const GHOST = /^(thank(s| you)( so much)?( for (watching|listening))?|thanks for watching|please (like|subscribe)|like and subscribe|subtitles? by.*|transcribed by.*|amara\.org.*|(www\.)?[a-z0-9-]+\.(com|org|net)|you|bye\.?|okay\.?|\.+|music|applause|\[.*\]|\(.*\))[\s.!?]*$/i;
 
-function cleanSegments(raw) {
+function cleanSegments(raw, far) {
   const out = []; let skipped = 0, last = "", repeat = 0;
   for (const s of raw || []) {
     const text = clean(s.text, 600);
@@ -76,7 +76,7 @@ function cleanSegments(raw) {
     const lp = typeof s.avg_logprob === "number" ? s.avg_logprob : 0;
     const cr = typeof s.compression_ratio === "number" ? s.compression_ratio : 1;
     // Whisper's own rule for "no speech": silent AND unsure. Plus very unsure, or looping text.
-    if ((nsp > 0.6 && lp < -0.7) || lp < -1.35 || cr > 2.4 || GHOST.test(text)) { skipped++; continue; }
+    if (far ? ((nsp > 0.75 && lp < -0.9) || lp < -1.7 || cr > 2.4 || GHOST.test(text)) : ((nsp > 0.6 && lp < -0.7) || lp < -1.35 || cr > 2.4 || GHOST.test(text))) { skipped++; continue; }
     const key = text.toLowerCase().replace(/[^a-z0-9 ]/g, "");
     if (key === last) { repeat++; if (repeat >= 2) { skipped++; continue; } } else { last = key; repeat = 0; }
     out.push({ s: Math.max(0, +(+s.start || 0).toFixed(1)), e: Math.max(0, +(+s.end || 0).toFixed(1)), t: text });
@@ -116,7 +116,7 @@ async function transcribe(res, user, body) {
   }
   let d;
   try { d = await up.json(); } catch (e) { return fail(res, 502, "The transcription came back unreadable. Trying again."); }
-  const { segs, skipped } = cleanSegments(d.segments || (d.text ? [{ start: 0, end: seconds, text: d.text }] : []));
+  const { segs, skipped } = cleanSegments(d.segments || (d.text ? [{ start: 0, end: seconds, text: d.text }] : []), !!body.far);
   await logUsage(user, "stt", seconds);
   ok(res, { segs, skipped, seconds: +seconds.toFixed(1) });
 }

@@ -12,33 +12,41 @@
 
 /* ===================== DSP: runs inside an AudioWorklet (and as a fallback on the main thread) ===================== */
 function makeGate(sr,level){
-  var P={light:{open:2.2,att:.35,spk:0},standard:{open:3,att:.12,spk:.12},strong:{open:4.2,att:.035,spk:.22}};
+  /* far = a lecturer several metres away: lower trigger level, a gentle gate that never chops quiet speech,
+     a slow automatic gain of up to 60x (35 dB) that follows the lecturer's own level, a boost where consonants live
+     (2 to 4 kHz, which distance and room echo wash out) and a soft limiter so a cough or a bang cannot clip. */
+  var P={light:{open:2.2,att:.35,spk:0,min:.0015,agc:1,pres:0},standard:{open:3,att:.12,spk:.12,min:.0015,agc:1,pres:0},strong:{open:4.2,att:.035,spk:.22,min:.0015,agc:1,pres:0},far:{open:1.9,att:.5,spk:0,min:.0004,agc:60,pres:1}};
   var cfg=P[level]||P.standard;
-  function bq(type,f0,Q){var w=2*Math.PI*f0/sr,c=Math.cos(w),a=Math.sin(w)/(2*Q),a0=1+a,b0,b1,b2;
-    if(type==="hp"){b0=(1+c)/2;b1=-(1+c);b2=b0}else{b0=(1-c)/2;b1=1-c;b2=b0}
-    return {b0:b0/a0,b1:b1/a0,b2:b2/a0,a1:-2*c/a0,a2:(1-a)/a0,x1:0,x2:0,y1:0,y2:0}}
+  function bq(type,f0,Q,dB){var w=2*Math.PI*f0/sr,c=Math.cos(w),a=Math.sin(w)/(2*Q),a0,b0,b1,b2,a1,a2,A;
+    if(type==="pk"){A=Math.pow(10,(dB||0)/40);b0=1+a*A;b1=-2*c;b2=1-a*A;a0=1+a/A;a1=-2*c;a2=1-a/A}
+    else{a0=1+a;if(type==="hp"){b0=(1+c)/2;b1=-(1+c);b2=b0}else{b0=(1-c)/2;b1=1-c;b2=b0}a1=-2*c;a2=1-a}
+    return {b0:b0/a0,b1:b1/a0,b2:b2/a0,a1:a1/a0,a2:a2/a0,x1:0,x2:0,y1:0,y2:0}}
   function st(f,x){var y=f.b0*x+f.b1*f.x1+f.b2*f.x2-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;return y}
-  var h1=bq("hp",110,.5412),h2=bq("hp",110,1.3066),lp=bq("lp",Math.min(7500,sr*.45),.707);
-  var env=0,floor=.004,spk=0,open=false,hold=0,gain=1,seen=0,holdMax=Math.round(sr*.35);
+  var h1=bq("hp",110,.5412),h2=bq("hp",110,1.3066),lp=bq("lp",Math.min(7500,sr*.45),.707),pr=bq("pk",2800,.9,6);
+  var env=0,floor=.004,spk=0,open=false,hold=0,gain=1,ag=1,seen=0,holdMax=Math.round(sr*.35);
   return {
     setLevel:function(l){cfg=P[l]||P.standard},
     process:function(inp,out){
       var n=inp.length,i,s=0,x;
-      for(i=0;i<n;i++){x=st(lp,st(h2,st(h1,inp[i])));out[i]=x;s+=x*x}
+      for(i=0;i<n;i++){x=st(lp,st(h2,st(h1,inp[i])));if(cfg.pres)x=st(pr,x);out[i]=x;s+=x*x}
       var rms=Math.sqrt(s/n);env+=(rms-env)*(1-Math.exp(-n/(sr*.02)));seen+=n;
       /* noise floor: falls fast, rises slowly, and only creeps up while the gate is open (so speech never teaches it to cut speech) */
       if(env<floor)floor+=(env-floor)*.25;else floor+=(env-floor)*(1-Math.exp(-n/(sr*(open?60:3))));
       if(floor>.03)floor=.03;if(floor<2e-5)floor=2e-5;
       /* lecturer level: quick to follow peaks, slow to forget */
       if(open&&env>spk)spk+=(env-spk)*.1;else spk-=spk*(1-Math.exp(-n/(sr*30)));
-      var thr=Math.max(floor*cfg.open,.0015,spk*cfg.spk);
+      var thr=Math.max(floor*cfg.open,cfg.min,spk*cfg.spk);
       if(seen<sr*.6){open=true;hold=holdMax}  /* let the first moments through while the room is measured */
       else if(env>thr){open=true;hold=holdMax}
       else if(open){if(env>thr*.7)hold=holdMax;else{hold-=n;if(hold<=0)open=false}}
       var tg=open?1:cfg.att,g0=gain;
       gain+=(tg-gain)*(1-Math.exp(-n/(sr*(tg>gain?.004:.12))));
-      for(i=0;i<n;i++)out[i]*=g0+(gain-g0)*(i+1)/n;
-      return {rms:rms,floor:floor,open:open,gain:gain}
+      /* automatic gain: bring the lecturer's level to about 0.1. Rises only while speech is present, falls quickly when it gets loud. */
+      var a0=ag,want=1;if(cfg.agc>1&&spk>floor*2)want=Math.max(1,Math.min(cfg.agc,.1/spk));
+      if(want<ag)ag+=(want-ag)*(1-Math.exp(-n/(sr*.08)));else if(open)ag+=(want-ag)*(1-Math.exp(-n/(sr*1.2)));
+      if(cfg.agc>1)for(i=0;i<n;i++){var k=(i+1)/n;out[i]=Math.tanh(out[i]*(g0+(gain-g0)*k)*(a0+(ag-a0)*k))}
+      else for(i=0;i<n;i++)out[i]*=g0+(gain-g0)*(i+1)/n;
+      return {rms:cfg.agc>1?rms*ag:rms,floor:floor,open:open,gain:gain}
     }
   }
 }
@@ -51,10 +59,10 @@ var WSRC=makeGate.toString()+"\n"+
 "registerProcessor('nl-gate',NLG);";
 
 /* ===================== audio helpers ===================== */
-function toWav(f32,sr){
+function toWav(f32,sr,cap){
   var ratio=sr/16000,n=Math.floor(f32.length/ratio),tmp=new Float32Array(n),peak=0,i,j,a,b,s,v;
   for(i=0;i<n;i++){a=Math.floor(i*ratio);b=Math.min(f32.length,Math.floor((i+1)*ratio));s=0;for(j=a;j<b;j++)s+=f32[j];v=s/Math.max(1,b-a);tmp[i]=v;if(Math.abs(v)>peak)peak=Math.abs(v)}
-  var g=peak>.002?Math.min(8,.9/peak):1,buf=new ArrayBuffer(44+n*2),dv=new DataView(buf),w=function(o,t){for(var k=0;k<t.length;k++)dv.setUint8(o+k,t.charCodeAt(k))};
+  var g=peak>.002?Math.min(cap||8,.9/peak):1,buf=new ArrayBuffer(44+n*2),dv=new DataView(buf),w=function(o,t){for(var k=0;k<t.length;k++)dv.setUint8(o+k,t.charCodeAt(k))};
   w(0,"RIFF");dv.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,16000,true);dv.setUint32(28,32000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,n*2,true);
   for(i=0;i<n;i++)dv.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(tmp[i]*g*32767))),true);
   return new Blob([buf],{type:"audio/wav"})
@@ -64,7 +72,7 @@ function Chunker(sr,emit){this.sr=sr;this.emit=emit;this.buf=[];this.n=0;this.op
 Chunker.prototype.push=function(pcm,open){this.buf.push(pcm);this.n+=pcm.length;this.op+=open*pcm.length;var d=pcm.length/this.sr;this.sil=open<.05?this.sil+d:0;var s=this.n/this.sr;if((s>=22&&this.sil>=.35)||s>=38)this.flush()};
 Chunker.prototype.flush=function(){if(!this.n)return;var s=this.n/this.sr,all=new Float32Array(this.n),o=0,k;for(k=0;k<this.buf.length;k++){all.set(this.buf[k],o);o+=this.buf[k].length}
   var speech=this.op/this.n,c={i:this.i++,t0:this.t,dur:s,speech:speech};this.t+=s;this.buf=[];this.n=0;this.op=0;this.sil=0;
-  if(s>=1&&speech>=.04){c.wav=toWav(all,this.sr);this.emit(c)}};
+  if(s>=1&&speech>=.04){c.wav=toWav(all,this.sr,this.cap);this.emit(c)}};
 var blobB64=function(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=rej;r.readAsDataURL(b)})};
 var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
@@ -88,7 +96,7 @@ var P=document.getElementById("nlp");if(!P)return;
 var PK="nuasaListenPrefs",
 L={view:"home",cur:null,list:[],mem:{},rec:null,tab:"notes",busyUp:false,notesBusy:false,q:{items:[],busy:false},
    prefs:(function(){try{return Object.assign({level:"standard",lang:"en"},JSON.parse(localStorage.getItem(PK)||"{}"))}catch(e){return{level:"standard",lang:"en"}}})()};
-var HINT={light:"For a quiet room. Keeps most of what the microphone hears.",standard:"For a normal class. Cuts steady noise and distant chatter.",strong:"For a noisy hall with the phone near the lecturer. Also cuts quieter voices."};
+var HINT={far:"For a lecturer at the front of a big hall or far from you. Picks up distant, quiet speech and boosts it. Best with the phone face up, pointing at the lecturer.",light:"For a quiet room. Keeps most of what the microphone hears.",standard:"For a normal class. Cuts steady noise and distant chatter.",strong:"For a noisy hall with the phone near the lecturer. Also cuts quieter voices."};
 var I={
  back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
  mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
@@ -125,10 +133,11 @@ function homeHTML(){
   var seg=function(id,items,cur){return'<div class="nlSeg" id="'+id+'" role="radiogroup">'+items.map(function(x){return'<button type="button" role="radio" aria-checked="'+(cur===x[0])+'" class="'+(cur===x[0]?"on":"")+'" data-'+id+'="'+x[0]+'"><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':'')+'</button>'}).join("")+'</div>'};
   return '<section class="nlHero"><h1>Record the lecture. Revise the teaching.</h1><p class="nlLead">Nuasa Listen filters out background noise and side conversations while you record, writes the transcript, and pulls out the key points, terms and anything the lecturer said to look out for in the exam.</p></section>'+
   '<section class="nlCard"><label class="nlF">Lecture title or course<input class="inp" id="nlTitle" maxlength="100" list="nlCourses" placeholder="e.g. ACC 301 Taxation, Lecture 4" autocomplete="off"><datalist id="nlCourses">'+c+'</datalist></label>'+
-  '<div class="nlF"><span>Noise reduction</span>'+seg("nlLevel",[["light","Light","Quiet room"],["standard","Standard","Normal class"],["strong","Strong","Noisy hall"]],lv)+'<p class="nlHint" id="nlHint">'+HINT[lv]+'</p></div>'+
+  '<div class="nlF"><span>Noise reduction</span>'+seg("nlLevel",[["light","Light","Quiet room"],["standard","Standard","Normal class"],["strong","Strong","Noisy hall"],["far","Far lecturer","Big hall"]],lv)+'<p class="nlHint" id="nlHint">'+HINT[lv]+'</p></div>'+
   '<div class="nlF"><span>Lecturer speaks</span>'+seg("nlLang",[["en","English",""],["","Any language",""]],lg)+'</div>'+
+  '<div class="nlNotice" role="note"><b>Ask your lecturer first.</b> Take your lecturer\'s permission before you record a class. Some lecturers do not allow it. Use recordings only for your own study, and do not share or post a lecturer\'s voice without their consent.</div>'+
   '<div class="nlGo"><button class="nlRecBtn" data-nl="rec">'+I.mic+'<span>Start recording</span></button><button class="nlGhost" data-nl="upload">'+I.up+'<span>Upload a recording</span></button><input type="file" id="nlFile" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.aac,.ogg,.opus,.amr" hidden></div>'+
-  '<ul class="nlTips"><li>Put the phone face up on the desk, as close to the lecturer as you can.</li><li>Keep the screen on and the page open while recording. A power bank helps in long lectures.</li><li>Your recording and notes stay on this device. Only short cleaned audio parts are sent for transcription.</li></ul></section>'+
+  '<ul class="nlTips"><li>Put the phone face up on the desk, as close to the lecturer as you can. If the lecturer is far from you, choose <b>Far lecturer</b>.</li><li>Keep the screen on and the page open while recording. A power bank helps in long lectures.</li><li>Your recording and notes stay on this device. Only short cleaned audio parts are sent for transcription.</li></ul></section>'+
   '<section class="nlList"><h2>Your lectures</h2><div id="nlItems"></div></section>'}
 function paintList(){
   var el=document.getElementById("nlItems");if(!el)return;
@@ -185,16 +194,18 @@ function buildLines(s){var segs=(s.segs||[]).slice().sort(function(a,b){return a
 var lineBuild=buildLines;
 
 /* ===================== recording ===================== */
+var askConsent=function(){return window.NuasaVoice?NuasaVoice.consent():dconfirm("Do you have your lecturer's permission to record this lecture?")};
 async function startRec(){
+  if(!(await askConsent()))return;
   var title=(document.getElementById("nlTitle")||{}).value||"";title=title.trim();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext))return toastx("This browser cannot record. Try the latest Chrome, Edge or Safari.");
-  var stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+  var stream;try{var far=L.prefs.level==="far";stream=await navigator.mediaDevices.getUserMedia({audio:far?{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
   catch(e){return toastx(e&&e.name==="NotAllowedError"?"Allow microphone access to record.":"No microphone was found.")}
   var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();try{if(ctx.state==="suspended")await ctx.resume()}catch(e){}
   var sess=newSess(title,"mic"),R={ctx:ctx,stream:stream,sess:sess,paused:false,data:[],trace:[],t:0};
-  R.ch=new Chunker(ctx.sampleRate,function(c){enqueue(sess,c)});
+  R.ch=new Chunker(ctx.sampleRate,function(c){enqueue(sess,c)});R.ch.cap=L.prefs.level==="far"?24:8;
   var src=ctx.createMediaStreamSource(stream),comp=ctx.createDynamicsCompressor(),mk=ctx.createGain(),dest=ctx.createMediaStreamDestination(),node;
-  comp.threshold.value=-30;comp.knee.value=20;comp.ratio.value=3;comp.attack.value=.005;comp.release.value=.2;mk.gain.value=1.5;
+  comp.threshold.value=-30;comp.knee.value=20;comp.ratio.value=3;comp.attack.value=.005;comp.release.value=.2;mk.gain.value=L.prefs.level==="far"?1:1.5;
   try{
     var url=URL.createObjectURL(new Blob([WSRC],{type:"text/javascript"}));await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
     node=new AudioWorkletNode(ctx,"nl-gate",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit",processorOptions:{level:L.prefs.level}});
@@ -237,6 +248,7 @@ async function stopRec(){var R=L.rec;if(!R)return;clearInterval(R.tm);R.paused=t
 /* ===================== upload ===================== */
 async function fromFile(file){
   if(L.busyUp)return;if(L.rec)return toastx("Stop the current recording first.");
+  if(!(await askConsent()))return toastx("Ask your lecturer for permission first, then upload the recording.");
   if(file.size>90*1024*1024)return toastx("That file is over 90 MB. Choose a shorter recording.");
   var AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)return toastx("This browser cannot read audio files.");
   var dur=await new Promise(function(res){var a=document.createElement("audio"),u=URL.createObjectURL(file);a.preload="metadata";a.onloadedmetadata=function(){res(a.duration);URL.revokeObjectURL(u)};a.onerror=function(){res(0);URL.revokeObjectURL(u)};a.src=u});
@@ -248,7 +260,7 @@ async function fromFile(file){
     var raw=await file.arrayBuffer(),oc=new AC(1,16000,16000),ab=await new Promise(function(res,rej){var p=oc.decodeAudioData(raw,res,rej);if(p&&p.catch)p.catch(rej)});
     s.dur=ab.duration;if(L.cur===s&&L.view==="work"){var hp=P.querySelector(".nlHead p");if(hp)hp.textContent=dateStr(s.created)+", "+mins(s.dur)}var n=ab.length,ch=ab.numberOfChannels,mono=new Float32Array(n),c,k,d;
     for(c=0;c<ch;c++){d=ab.getChannelData(c);for(k=0;k<n;k++)mono[k]+=d[k]/ch}
-    var g=makeGate(16000,L.prefs.level),chk=new Chunker(16000,function(x){enqueue(s,x)}),out=new Float32Array(4096),B=4096;
+    var g=makeGate(16000,L.prefs.level),chk=new Chunker(16000,function(x){enqueue(s,x)}),out=new Float32Array(4096),B=4096;chk.cap=L.prefs.level==="far"?24:8;
     for(var pos=0;pos+128<=n;pos+=B){var end=Math.min(n,pos+B),len=Math.floor((end-pos)/128)*128,op=0,nb=0,m;
       for(k=0;k<len;k+=128){m=g.process(mono.subarray(pos+k,pos+k+128),out.subarray(k,k+128));nb++;if(m.open)op++}
       chk.push(out.slice(0,len),nb?op/nb:0);if((pos/B)%40===0)await wait(0)}
@@ -268,7 +280,7 @@ function promptFor(c){var s=c.sess,tail=buildLines(s).slice(-1)[0],t=tail?tail.x
 async function sendChunk(c){
   var t;try{t=await token()}catch(e){return{wait:5000,msg:"No connection."}}if(!t)return{fatal:"Please sign in again to finish the transcript."};
   var b64;try{b64=await blobB64(c.wav)}catch(e){return{drop:1}}var r;
-  try{r=await fetch("/api/listen",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t},body:JSON.stringify({mode:"transcribe",audio:b64,lang:c.sess.lang||"",prompt:promptFor(c)})})}catch(e){return{wait:6000,msg:"No connection."}}
+  try{r=await fetch("/api/listen",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t},body:JSON.stringify({mode:"transcribe",audio:b64,lang:c.sess.lang||"",prompt:promptFor(c),far:c.sess.level==="far"})})}catch(e){return{wait:6000,msg:"No connection."}}
   var d={};try{d=await r.json()}catch(e){}if(r.ok)return{ok:1,segs:d.segs||[],skipped:d.skipped||0};
   var m=d.error||"Transcription failed.";
   if(r.status===401)return{fatal:m};

@@ -4,7 +4,7 @@ try{
  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
  var g=function(st,k){try{var v=st.getItem(k);if(!v){v=(Math.random().toString(36).slice(2)+Date.now().toString(36));st.setItem(k,v)}return v}catch(e){return "x"}};
  var vid=g(localStorage,"nuasa_vid"),sid=g(sessionStorage,"nuasa_sid"),seen={};
- var NAMES={top:"Home",library:"Library",latest:"Library",nlm:"Clio",classes:"Professional Certifications",opps:"Opportunities",cbt:"CBT Practice",courses:"Masterclasses",how:"How it works",faq:"FAQ"};
+ var NAMES={top:"Home",library:"Library",latest:"Library",nlm:"Clio AI",classes:"Professional Certifications",opps:"Opportunities",cbt:"CBT Practice",courses:"Masterclasses",how:"How it works",faq:"FAQ"};
  var dev=/Mobi|Android|iPhone/i.test(navigator.userAgent)?"mobile":"desktop";
  var ref="";try{if(document.referrer){var u=new URL(document.referrer);if(u.hostname!==location.hostname)ref=u.hostname}}catch(e){}
  function log(sec){

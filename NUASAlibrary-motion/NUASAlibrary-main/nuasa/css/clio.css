@@ -1,4 +1,4 @@
-/* ---------- Clio: study tracker page (opens from the menu) + Kin-style skin for the Study Notebook ---------- */
+/* ---------- Clio AI: study tracker page (opens from the menu) + Kin-style skin for the Study Notebook ---------- */
 #clio{--cg:#16a34a;--cg2:#22c55e;--cgd:#0f7a37;--ink:#0c120e;--cm:#5a655c;--cs:#788379;--amb:#e9a23b;
   position:fixed;inset:0;z-index:84;display:none;overflow-y:auto;overflow-x:hidden;color:var(--ink);font-family:var(--b);-webkit-font-smoothing:antialiased;
   background:radial-gradient(50% 50% at 80% 0%,rgba(255,255,255,.95),transparent 65%),radial-gradient(60% 60% at 8% 100%,rgba(34,197,94,.30),transparent 65%),radial-gradient(50% 55% at 100% 70%,rgba(125,211,252,.38),transparent 62%),linear-gradient(160deg,#fbfefb 0%,#e6f6ea 52%,#cdeedb 100%)}
@@ -244,3 +244,4 @@
 #nbk .nbAuBar{border-radius:20px;border:0;background:#fff}
 #nbk .nbAuPlay{background:linear-gradient(145deg,#6ee79a,#22c55e)}
 @media(max-width:860px){#nbk .nbBody{padding:0 10px 10px;gap:10px}#nbk .nbSide{border-radius:24px;background:#f3faf5}}
+#nbk .nbMic{border-radius:50%;width:44px;height:44px}

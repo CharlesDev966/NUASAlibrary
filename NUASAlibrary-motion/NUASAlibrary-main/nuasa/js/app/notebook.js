@@ -144,13 +144,83 @@
   }
   const srcBox = (ex, i) => ex && ex.length ? '<details class="nbSrc" id="nbS' + i + '"><summary>Sources used (' + ex.length + ")</summary>" + ex.map((e, k) => '<div class="nbEx" data-e="' + (k + 1) + '"><b>' + (k + 1) + "</b><div><strong>" + E(e.title) + (e.p ? " · page " + e.p : "") + "</strong><span>" + E(e.t.length > 380 ? e.t.slice(0, 380) + "…" : e.t) + "</span></div></div>").join("") + "</details>" : "";
 
+  /* ---------- voice in: ask by speaking, or add a voice note / recording as a source ----------
+     Speech is recorded on the device, cut into short parts and transcribed by /api/listen (the same service and daily limits as Nuasa Listen).
+     A question you speak is typed into the box so you can check it before sending. A lecture recording becomes a source (text). */
+  const VN = { rec: null, kind: "", busy: false, msg: "", tm: 0 };
+  const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  function paintVoice() {
+    const mic = $1("#nbMic"), vr = $1('[data-nb="vrec"]'), vs = $1("#nbVs"); if (!mic) return;
+    const askRec = !!VN.rec && VN.kind === "ask", srcRec = !!VN.rec && VN.kind === "src";
+    mic.classList.toggle("rec", askRec); mic.classList.toggle("wk", VN.busy && VN.kind === "ask"); mic.disabled = VN.busy || srcRec;
+    mic.setAttribute("aria-label", askRec ? "Stop and write my question" : "Ask by voice"); mic.title = askRec ? "Tap to stop · " + mmss(VN.rec.seconds()) : "Ask by voice";
+    vr.textContent = srcRec ? "Stop and add · " + mmss(VN.rec.seconds()) : "Record lecture"; vr.classList.toggle("rec", srcRec); vr.disabled = VN.busy || askRec;
+    const label = askRec ? "Listening… tap the mic again when you finish your question. " + mmss(VN.rec.seconds()) : srcRec ? "Recording the lecture… " + mmss(VN.rec.seconds()) : VN.busy ? VN.msg : "";
+    vs.hidden = !label; vs.textContent = label;
+  }
+  function voiceTick(on) { clearInterval(VN.tm); if (on) VN.tm = setInterval(paintVoice, 500); }
+  function voiceCancel() { if (VN.rec) { try { VN.rec.cancel(); } catch (e) {} } VN.rec = null; VN.kind = ""; voiceTick(false); paintVoice(); }
+  const progress = (i, n) => { VN.msg = "Turning speech into text… part " + Math.min(i + 1, n) + " of " + n; paintVoice(); };
+  async function micAsk() {
+    if (VN.busy) return; if (!window.NuasaVoice) return toast("Voice input is not available.");
+    if (VN.rec && VN.kind === "ask") return finishAsk();
+    if (VN.rec) return toast("Stop the lecture recording first.");
+    if (!live().length) { toast("Choose at least one source first."); return open_srcs(true); }
+    try { VN.rec = await NuasaVoice.record({ maxSeconds: 90, onLimit: finishAsk }); } catch (e) { return toast(e.message); }
+    VN.kind = "ask"; voiceTick(true); paintVoice();
+  }
+  async function finishAsk() {
+    const r = VN.rec; if (!r || VN.kind !== "ask") return; VN.rec = null; voiceTick(false); const pcm = r.stop(); VN.busy = true; VN.msg = "Turning speech into text…"; paintVoice();
+    try {
+      const t = await NuasaVoice.transcribe(pcm, { lang: "en", prompt: "A question from a University of Uyo accounting or business student. Terms: IFRS, IAS, depreciation, ledger, VAT, FIRS.", onProgress: progress });
+      const i = $1("#nbIn"); i.value = ((i.value ? i.value.trim() + " " : "") + t).slice(0, 600); i.dispatchEvent(new Event("input")); i.focus();
+    } catch (e) { toast(e.message || "Could not turn that into text."); }
+    VN.busy = false; VN.kind = ""; VN.msg = ""; paintVoice();
+  }
+  async function voiceRecord() {
+    if (VN.busy) return; if (!window.NuasaVoice) return toast("Voice input is not available.");
+    if (VN.rec && VN.kind === "src") return finishSrc("Recorded lecture · " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+    if (VN.rec) return;
+    if (!(await NuasaVoice.consent())) return;
+    try { VN.rec = await NuasaVoice.record({ maxSeconds: 20 * 60, onLimit: () => finishSrc("Recorded lecture · " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })) }); } catch (e) { return toast(e.message); }
+    VN.kind = "src"; voiceTick(true); paintVoice();
+  }
+  async function finishSrc(title) {
+    const r = VN.rec; if (!r || VN.kind !== "src") return; VN.rec = null; voiceTick(false); const pcm = r.stop(); VN.busy = true; VN.msg = "Turning speech into text…"; paintVoice();
+    try { addVoiceSource(title, await NuasaVoice.transcribe(pcm, { lang: "", prompt: "Lecture at the University of Uyo, Nigeria. Terms: IFRS, IAS, debit, credit, ledger, depreciation, VAT, FIRS.", onProgress: progress })); }
+    catch (e) { toast(e.message || "Could not turn that into text."); }
+    VN.busy = false; VN.kind = ""; VN.msg = ""; paintVoice();
+  }
+  async function voiceFile(file) {
+    if (VN.busy || VN.rec) return toast("Finish the current voice task first."); if (!window.NuasaVoice) return toast("Voice input is not available.");
+    if (file.size > 60 * 1048576) return toast("That file is over 60 MB. Choose a shorter recording.");
+    if (!(await NuasaVoice.consent())) return toast("Ask your lecturer for permission first, then add the recording.");
+    VN.busy = true; VN.kind = "file"; VN.msg = "Reading the recording…"; paintVoice();
+    try {
+      const pcm = await NuasaVoice.decode(file);
+      if (pcm.length / 16000 > 30 * 60) throw new Error("That recording is over 30 minutes. Use Nuasa Listen for long lectures, or split it.");
+      addVoiceSource(file.name.replace(/\.[^.]+$/, "") || "Lecture recording", await NuasaVoice.transcribe(pcm, { lang: "", prompt: "Lecture at the University of Uyo, Nigeria. Terms: IFRS, IAS, debit, credit, ledger, depreciation, VAT, FIRS.", onProgress: progress }));
+    } catch (e) { toast(e.message || "Could not turn that recording into text."); }
+    VN.busy = false; VN.kind = ""; VN.msg = ""; paintVoice();
+  }
+  function addVoiceSource(title, text) {
+    if (String(text).trim().length < 80) return toast("That was too short to use as a source. Record a little longer, or use the mic to ask a question.");
+    addPaste(title, text); toast("Added to your sources. You can now ask about it.");
+  }
+
   /* ---------- studio output renderers ---------- */
   const terms = a => a && a.length ? '<h5>Key terms</h5><dl class="nbDl">' + a.map(t => "<dt>" + E(t.term) + "</dt><dd>" + E(t.meaning) + "</dd>").join("") + "</dl>" : "";
   const LBL = { summary: "Summary", guide: "Study guide", faq: "FAQ", quiz: "Quiz", cards: "Flashcards", lecture: "Audio lecture", talk: "Audio discussion" };
 
-  /* ---------- audio notes: the AI writes the script, the device reads it aloud (Web Speech, free, no audio files) ---------- */
-  const AU = { i: -1, seg: 0, sent: 0, playing: false, rate: 1, tok: 0, rateI: 1 }, RATES = [0.85, 1, 1.2, 1.5];
+  /* ---------- audio notes: the AI writes the script, Clio AI reads it aloud in the Chinedu voice (ElevenLabs, /api/tts) ----------
+     Each part is fetched as an MP3 clip, played in order (the next part is fetched while the current one plays) and kept for the
+     session, so "Download audio" joins the clips into one MP3 without paying for them twice. If the voice is not set up on the
+     server (503) or fails to load, it falls back to the device's own voice (Web Speech). */
+  const AU = { i: -1, seg: 0, sent: 0, playing: false, rate: 1, tok: 0, rateI: 1, loading: false, dl: -1, dlPct: 0, mode: "" }, RATES = [0.85, 1, 1.2, 1.5];
+  const CLIPS = new WeakMap();                                   /* m.data -> { partIndex: Promise<Blob> } (never saved with the chat) */
+  let AUD = null, AUDURL = "";
   const hasTTS = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  const canPlay = () => AU.mode !== "browser" || hasTTS();
   let VOX = [];
   const loadVox = () => { try { VOX = speechSynthesis.getVoices() || []; } catch (e) { VOX = []; } };
   if (hasTTS()) { loadVox(); try { speechSynthesis.addEventListener("voiceschanged", loadVox); } catch (e) {} }
@@ -162,8 +232,59 @@
   }
   const sentences = t => (String(t).match(/[^.!?]+[.!?]*\s*/g) || [String(t)]).map(x => x.trim()).filter(Boolean);
   const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-  function auStop(keep) { AU.playing = false; AU.tok++; if (hasTTS()) try { speechSynthesis.cancel(); } catch (e) {} if (!keep) { AU.i = -1; AU.seg = 0; AU.sent = 0; } auPaint(); }
-  function auSpeak() {
+  const DLI = '<svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15" fill="currentColor" style="vertical-align:-2px;margin-right:6px"><path d="M12 3v11.2l3.6-3.6L17 12l-5 5-5-5 1.4-1.4 3.6 3.6V3zM5 19h14v2H5z"/></svg>';
+  const auSlug = m => String((m.data && m.data.title) || LBL[m.kind] || "audio").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "audio";
+
+  /* one part of the script -> MP3 Blob (cached) */
+  function clip(m, k) {
+    let c = CLIPS.get(m.data); if (!c) { c = {}; CLIPS.set(m.data, c); }
+    if (!c[k]) {
+      const segs = m.data.segments, g = segs[k];
+      c[k] = tok_().then(t => { if (!t) { const e = new Error("auth"); e.status = 401; throw e; }
+        return fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + t }, body: JSON.stringify({ text: g.text, who: m.kind === "talk" ? g.who : "A", prev: k > 0 ? segs[k - 1].text : "", next: k < segs.length - 1 ? segs[k + 1].text : "" }) }); })
+        .then(async r => { if (!r.ok) { const e = new Error(await apiErr(r)); e.status = r.status; throw e; } return r.blob(); });
+      c[k].catch(() => { if (c[k] && CLIPS.get(m.data) === c) delete c[k]; });
+    }
+    return c[k];
+  }
+  function halt() {                                                /* stop whatever is sounding, drop pending loads */
+    AU.tok++; AU.loading = false;
+    if (AUD) { try { AUD.pause(); } catch (e) {} AUD.onended = AUD.onerror = null; AUD = null; }
+    if (AUDURL) { try { URL.revokeObjectURL(AUDURL); } catch (e) {} AUDURL = ""; }
+    if (hasTTS()) try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  function auStop(keep) {
+    if (keep && AU.mode !== "browser" && AUD && !AU.loading) { AU.playing = false; try { AUD.pause(); } catch (e) {} return auPaint(); }   /* pause: resumes mid-part */
+    AU.playing = false; halt(); if (!keep) { AU.i = -1; AU.seg = 0; AU.sent = 0; } auPaint();
+  }
+  function auFallback(why) {                                       /* the device's own voice */
+    if (!hasTTS()) { AU.playing = false; auPaint(); return toast(why + " Read the transcript instead."); }
+    AU.mode = "browser"; AU.sent = 0; toast("Using this device's voice for now."); auSpeak();
+  }
+  function auPlayClip() {
+    const m = ST.msgs[AU.i]; if (!m || !m.data || !AU.playing) return;
+    const segs = m.data.segments;
+    if (AU.seg >= segs.length) { AU.playing = false; AU.seg = 0; AU.sent = 0; return auPaint(); }
+    const my = ++AU.tok, k = AU.seg; AU.loading = true; auPaint();
+    clip(m, k).then(blob => {
+      if (my !== AU.tok || !AU.playing) return;
+      AU.loading = false;
+      if (AUD) { try { AUD.pause(); } catch (e) {} AUD.onended = AUD.onerror = null; }
+      if (AUDURL) { try { URL.revokeObjectURL(AUDURL); } catch (e) {} }
+      AUDURL = URL.createObjectURL(blob); const a = new Audio(AUDURL); AUD = a; a.playbackRate = AU.rate;
+      a.onended = () => { if (my !== AU.tok || !AU.playing) return; AU.seg++; auPlayClip(); };
+      a.onerror = () => { if (my !== AU.tok) return; AU.playing = false; auPaint(); toast("That part of the audio could not play. Tap it to try again."); };
+      const p = a.play(); if (p && p.catch) p.catch(() => { if (my !== AU.tok) return; AU.playing = false; auPaint(); toast("Tap play to start the audio."); });
+      if (k + 1 < segs.length) clip(m, k + 1).catch(() => {});     /* fetch the next part while this one plays */
+      auPaint();
+    }).catch(e => {
+      if (my !== AU.tok) return; AU.loading = false;
+      if (e.message === "auth") { AU.playing = false; return auPaint(); }
+      if (e.status === 503) return auFallback("The Clio AI voice is not set up yet.");
+      AU.playing = false; auPaint(); toast(e.message || "Could not load the voice. Try again.");
+    });
+  }
+  function auSpeak() {                                             /* fallback: Web Speech, sentence by sentence */
     const m = ST.msgs[AU.i]; if (!m || !m.data || !AU.playing) return;
     const segs = m.data.segments;
     if (AU.seg >= segs.length) { AU.playing = false; AU.seg = 0; AU.sent = 0; return auPaint(); }
@@ -176,33 +297,56 @@
     try { speechSynthesis.speak(u); } catch (e) { AU.playing = false; } auPaint();
   }
   function auPlay(i, seg) {
-    if (!hasTTS()) return toast("This browser cannot read aloud. Use Chrome or read the transcript.");
+    if (!canPlay()) return toast("This browser cannot read aloud. Use Chrome or read the transcript.");
     const m = ST.msgs[i]; if (!m || !m.data) return;
     if (AU.i === i && AU.playing && seg === undefined) return auStop(true);                 /* pause: keeps the place */
-    if (AU.i !== i) { AU.i = i; AU.seg = 0; AU.sent = 0; }
+    if (AU.i === i && !AU.playing && seg === undefined && AU.mode !== "browser" && AUD && !AU.loading) {   /* resume the same part */
+      AU.playing = true; const p = AUD.play(); if (p && p.catch) p.catch(() => { AU.playing = false; auPaint(); }); return auPaint();
+    }
+    if (AU.i !== i) { halt(); AU.i = i; AU.seg = 0; AU.sent = 0; }
     if (seg !== undefined) { AU.seg = seg; AU.sent = 0; }
-    try { speechSynthesis.cancel(); } catch (e) {} AU.tok++; AU.playing = true; auPaint(); setTimeout(auSpeak, 80);
+    halt(); AU.playing = true; auPaint();
+    if (AU.mode === "browser") setTimeout(auSpeak, 80); else auPlayClip();
   }
-  function auStep(i, d) { const m = ST.msgs[i]; if (!m || !m.data) return; const n = m.data.segments.length, k = Math.max(0, Math.min(n - 1, (AU.i === i ? AU.seg : 0) + d)); if (AU.i === i && AU.playing) auPlay(i, k); else { AU.i = i; AU.seg = k; AU.sent = 0; auPaint(); } }
-  function auRate() { AU.rateI = (AU.rateI + 1) % RATES.length; AU.rate = RATES[AU.rateI]; if (AU.playing) auPlay(AU.i, AU.seg); else auPaint(); }
+  function auStep(i, d) { const m = ST.msgs[i]; if (!m || !m.data) return; const n = m.data.segments.length, k = Math.max(0, Math.min(n - 1, (AU.i === i ? AU.seg : 0) + d)); if (AU.i === i && AU.playing) auPlay(i, k); else { if (AU.i !== i) halt(); AU.i = i; AU.seg = k; AU.sent = 0; if (AUD) { halt(); } auPaint(); } }
+  function auRate() { AU.rateI = (AU.rateI + 1) % RATES.length; AU.rate = RATES[AU.rateI]; if (AU.mode === "browser") { if (AU.playing) auPlay(AU.i, AU.seg); else auPaint(); } else { if (AUD) AUD.playbackRate = AU.rate; auPaint(); } }
+
+  /* join every part into one MP3 and save it */
+  async function auDownload(i) {
+    const m = ST.msgs[i]; if (!m || !m.data || AU.dl >= 0) return;
+    const n = m.data.segments.length; AU.dl = i; AU.dlPct = 0; auPaint();
+    try {
+      const parts = []; for (let k = 0; k < n; k++) { parts.push(await clip(m, k)); AU.dlPct = Math.round((k + 1) / n * 100); auPaint(); }
+      const url = URL.createObjectURL(new Blob(parts, { type: "audio/mpeg" })), a = document.createElement("a");
+      a.href = url; a.download = "clio-ai-" + auSlug(m) + ".mp3"; document.body.appendChild(a); a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 4000); toast("Audio downloaded.");
+    } catch (e) {
+      if (e.message === "auth") { /* sign-in prompt already shown */ }
+      else if (e.status === 503) toast("The Clio AI voice is not set up yet, so there is no audio file to download.");
+      else toast(e.message || "Could not make the audio file. Try again.");
+    }
+    AU.dl = -1; auPaint();
+  }
   function auPaint() {
     root.querySelectorAll(".nbAu").forEach(el => {
-      const i = +el.dataset.i, cur = AU.i === i, m = ST.msgs[i], n = m && m.data ? m.data.segments.length : 0;
+      const i = +el.dataset.i, cur = AU.i === i, m = ST.msgs[i], n = m && m.data ? m.data.segments.length : 0, busy = cur && AU.playing && AU.loading;
       el.querySelector(".nbAuPlay").innerHTML = cur && AU.playing ? PAUSE : PLAY;
       el.querySelector(".nbAuPlay").setAttribute("aria-label", cur && AU.playing ? "Pause" : "Play");
       el.querySelector(".nbAuRate").textContent = AU.rate + "x";
-      el.querySelector(".nbAuPos").textContent = "Part " + ((cur ? AU.seg : 0) + 1) + " of " + n;
+      el.querySelector(".nbAuPos").textContent = "Part " + ((cur ? AU.seg : 0) + 1) + " of " + n + (busy ? " · loading voice" : "");
       el.querySelectorAll(".nbAuTx li").forEach((li, k) => li.classList.toggle("cur", cur && k === AU.seg));
-      const nt = el.querySelector(".nbAuNote"); if (nt) nt.hidden = hasTTS();
+      const nt = el.querySelector(".nbAuNote"); if (nt) nt.hidden = canPlay();
+      const dl = el.querySelector(".nbAuDl"); if (dl) { const on = AU.dl === i; dl.disabled = AU.dl >= 0; dl.innerHTML = DLI + (on ? "Preparing audio " + AU.dlPct + "%" : "Download audio (MP3)"); }
+      const hint = el.querySelector(".nbAuHint"); if (hint) hint.textContent = AU.mode === "browser" ? "Plays in this device's voice, so no audio file can be downloaded. Keep the screen on while listening." : "Clio AI voice. Keep the screen on while listening.";
       if (cur && AU.playing) { const li = el.querySelector(".nbAuTx li.cur"), box = el.querySelector(".nbAuTx"); if (li && box) box.scrollTop = Math.max(0, li.offsetTop - box.offsetTop - 20); }
     });
   }
   function auHtml(m, i) {
     const cur = AU.i === i, talk = m.kind === "talk";
     return (m.data.title ? "<h4>" + E(m.data.title) + "</h4>" : "") + '<div class="nbAu" data-i="' + i + '"><div class="nbAuBar"><button type="button" class="nbAuB" data-au="prev" aria-label="Previous part"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button type="button" class="nbAuPlay" data-au="play" aria-label="Play">' + (cur && AU.playing ? PAUSE : PLAY) + '</button><button type="button" class="nbAuB" data-au="next" aria-label="Next part"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><button type="button" class="nbAuRate" data-au="rate" aria-label="Speed">' + AU.rate + 'x</button><span class="nbAuPos">Part ' + ((cur ? AU.seg : 0) + 1) + " of " + m.data.segments.length + "</span></div>"
-      + '<p class="nbAuNote"' + (hasTTS() ? " hidden" : "") + ">This browser cannot read aloud. Use Chrome to listen, or read the transcript below.</p>"
+      + '<p class="nbAuNote"' + (canPlay() ? " hidden" : "") + ">This browser cannot read aloud. Use Chrome to listen, or read the transcript below.</p>"
       + '<ol class="nbAuTx">' + m.data.segments.map((g, k) => '<li data-as="' + i + ":" + k + '" class="' + (cur && k === AU.seg ? "cur" : "") + '">' + (talk ? "<b>" + (g.who === "B" ? "Host B" : "Host A") + "</b>" : "") + E(g.text) + "</li>").join("") + "</ol>"
-      + '<div class="nbAuAct"><button type="button" data-au="copy">Copy transcript</button><span>Plays on this device. Keep the screen on while listening.</span></div></div>';
+      + '<div class="nbAuAct"><button type="button" class="nbAuDl" data-au="dl">' + DLI + 'Download audio (MP3)</button><button type="button" data-au="copy">Copy transcript</button><span class="nbAuHint">Clio AI voice. Keep the screen on while listening.</span></div></div>';
   }
   function studioHtml(m, i) {
     const d = m.data; let h = "";
@@ -294,17 +438,19 @@
       + '<div class="nbBody"><aside class="nbSide" id="nbSide"><div class="nbSideIn"><label class="nbLb" for="nbCourse">Course</label><select class="inp" id="nbCourse"></select>'
       + '<div class="nbLb" style="margin-top:18px">Sources <small>(tick up to ' + MAXSRC + ")</small></div><div id=\"nbList\" class=\"nbList\"></div>"
       + '<div class="nbAdd"><label class="btn s nbUp">Add my PDF<input type="file" id="nbFile" accept=".pdf,.txt,.md,application/pdf,text/plain" hidden></label><button type="button" class="btn s" data-nb="paste">Paste notes</button></div>'
+      + '<div class="nbAdd nbVoiceRow"><button type="button" class="btn s" data-nb="vrec">Record lecture</button><label class="btn s nbUp">Add lecture recording<input type="file" id="nbAudio" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.amr,.webm" hidden></label></div><p class="nbVs" id="nbVs" hidden></p><p class="nbFine nbVn"><b>Ask your lecturer first.</b> Take permission before you record a class, and use recordings only for your own study. Recordings are turned into text and added as a source. For long lectures with full notes, use Nuasa Listen.</p>'
       + '<div class="nbPaste" id="nbPaste" hidden><input class="inp" id="nbPT" placeholder="Title (optional)" maxlength="80"><textarea class="inp" id="nbPX" rows="6" placeholder="Paste lecture notes or text here"></textarea><button type="button" class="btn p" data-nb="pasteGo" style="height:42px">Add notes</button></div>'
       + '<p class="nbFine">Your own files stay on this device. Only the few passages that match each question are sent to the AI.</p></div></aside>'
       + '<main class="nbMain"><div class="nbFeed" id="nbFeed" aria-live="polite"></div><div class="nbDock"><div class="nbTools" id="nbTools"><span>Make</span>'
       + ["lecture:Audio lecture", "talk:Audio discussion", "summary:Summary", "guide:Study guide", "faq:FAQ", "quiz:Quiz", "cards:Flashcards"].map(x => { const [k, l] = x.split(":"); return '<button type="button" data-k="' + k + '">' + l + "</button>"; }).join("")
       + '<button type="button" class="nbFx" data-nb="focus">Focus…</button></div><div class="nbFocusW" id="nbFocusW" hidden><input class="inp" id="nbFocus" maxlength="140" placeholder="Optional: only use passages about… (e.g. depreciation methods)"></div>'
-      + '<div class="nbBar"><textarea id="nbIn" rows="1" maxlength="600" placeholder="Choose a source first…" aria-label="Ask a question"></textarea><button type="button" id="nbSend" class="nbSend" aria-label="Send"></button></div>'
+      + '<div class="nbBar"><textarea id="nbIn" rows="1" maxlength="600" placeholder="Choose a source first…" aria-label="Ask a question"></textarea><button type="button" id="nbMic" class="nbMic" aria-label="Ask by voice" title="Ask by voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" id="nbSend" class="nbSend" aria-label="Send"></button></div>'
       + '<p class="nbFine nbC2">Answers come only from your selected sources and can still be wrong. Check important points in the original material.</p></div></main></div>';
     root.addEventListener("click", onClick); root.addEventListener("change", onChange);
     const inp = $1("#nbIn"); inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
     inp.addEventListener("input", () => { inp.style.height = "auto"; inp.style.height = Math.min(160, inp.scrollHeight) + "px"; });
     $1("#nbFile").addEventListener("change", e => { [...e.target.files].forEach(addOwn); e.target.value = ""; });
+    $1("#nbAudio").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) voiceFile(f); });
     const co = $1("#nbCourse"); co.innerHTML = '<option value="">General (files not in a course)</option>' + C.map(c => '<option value="' + E(c[4]) + '">' + E(c[0] + " · " + c[1]) + "</option>").join("");
     co.addEventListener("change", () => switchCourse(co.value));
     document.addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("show") && !document.querySelector("#bk.show")) close(); });
@@ -323,9 +469,11 @@
       else if (a === "clear") { if (ST.ctl) ST.ctl.abort(); auStop(); ST.msgs = []; save(); paintAll(); }
       else if (a === "paste") { $1("#nbPaste").hidden = !$1("#nbPaste").hidden; }
       else if (a === "pasteGo") { addPaste($1("#nbPT").value, $1("#nbPX").value); $1("#nbPX").value = ""; $1("#nbPT").value = ""; $1("#nbPaste").hidden = true; }
+      else if (a === "vrec") voiceRecord();
       else if (a === "focus") { ST.studioOpen = !ST.studioOpen; paintDock(); if (ST.studioOpen) $1("#nbFocus").focus(); }
       return; }
     if ((b = t.closest("[data-rm]"))) { e.preventDefault(); ST.srcs = ST.srcs.filter(s => s.id !== b.dataset.rm); paintAll(); return; }
+    if (t.closest("#nbMic")) return micAsk();
     if (t.closest("#nbSend")) return send();
     if ((b = t.closest("[data-k]"))) return studio(b.dataset.k);
     if ((b = t.closest("[data-ask]"))) return ask(b.dataset.ask);
@@ -333,9 +481,10 @@
     if ((b = t.closest("[data-q]"))) { const [i, k, j] = b.dataset.q.split(":").map(Number), m = ST.msgs[i]; if (m && m.kind === "quiz") { m.picks = m.picks || {}; if (m.picks[k] === undefined) { m.picks[k] = j; paintFeed(); save(); } } return; }
     if ((b = t.closest("[data-au]"))) { const box = b.closest(".nbAu"), i = box ? +box.dataset.i : -1, a = b.dataset.au;
       if (a === "play") auPlay(i); else if (a === "prev") auStep(i, -1); else if (a === "next") auStep(i, 1); else if (a === "rate") auRate();
+      else if (a === "dl") auDownload(i);
       else if (a === "copy") { const m = ST.msgs[i]; if (m && m.data) { const tx = m.data.segments.map(g => (m.kind === "talk" ? (g.who === "B" ? "Host B: " : "Host A: ") : "") + g.text).join("\n\n"); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => toast("Transcript copied."), () => toast("Could not copy.")); } }
       return; }
-    if ((b = t.closest("[data-as]"))) { const [i, k] = b.dataset.as.split(":").map(Number); if (hasTTS()) auPlay(i, k); return; }
+    if ((b = t.closest("[data-as]"))) { const [i, k] = b.dataset.as.split(":").map(Number); if (canPlay()) auPlay(i, k); return; }
     if ((b = t.closest("[data-f]"))) { const [i, k] = b.dataset.f.split(":").map(Number), m = ST.msgs[i]; if (m) { m.flip = m.flip || {}; m.flip[k] = !m.flip[k]; paintFeed(); } return; }
   }
   function open(courseId, resId) {
@@ -349,7 +498,7 @@
     ST.srcs.forEach(s => { if (s.res && (on.includes(s.id) || (resId !== undefined && s.id === "r" + resId)) && supported(s)) { s.on = true; loadSrc(s); } });
     paintAll(); paintFeed("end"); if (matchMedia("(max-width:860px)").matches && !ST.srcs.some(s => s.on)) open_srcs(true);
   }
-  function close() { if (ST.ctl) ST.ctl.abort(); auStop(); save(); root.classList.remove("show"); const o = ["#erp", "#adm", "#pjp"].some(s => document.querySelector(s) && document.querySelector(s).classList.contains("show")); if (!o) document.body.style.overflow = ""; }
+  function close() { voiceCancel(); if (ST.ctl) ST.ctl.abort(); auStop(); save(); root.classList.remove("show"); const o = ["#erp", "#adm", "#pjp"].some(s => document.querySelector(s) && document.querySelector(s).classList.contains("show")); if (!o) document.body.style.overflow = ""; }
   window.nbkOpen = open;
   document.addEventListener("click", e => { const b = e.target.closest("[data-nbk]"); if (b) { e.preventDefault(); if (typeof od === "function") try { od(false); } catch (x) {} open(b.dataset.nbk === "" ? undefined : b.dataset.nbk); } });
 })();

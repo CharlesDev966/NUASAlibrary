@@ -1,12 +1,12 @@
-/* ---------- Clio: the student's study tracker ----------
+/* ---------- Clio AI: the student's study tracker ----------
    Opens from the side menu as its own full-screen page (Home, Notebook, Study, Plan).
    Home reads the student's CBT results from Supabase (cbt_scores). Study and Plan keep flashcards, quizzes,
-   planned sessions, the exam date and the daily goal in the Clio tables (sql/clio.sql), so they follow the student to any device.
+   planned sessions, the exam date and the daily goal in the Clio AI tables (sql/clio.sql), so they follow the student to any device.
    The Notebook tab opens the existing Study Notebook (js/app/notebook.js), which hands finished flashcards and quizzes back here. */
 (function () {
   "use strict";
   let root = document.getElementById("clio");
-  if (!root) { root = document.createElement("div"); root.id = "clio"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Clio"); document.body.appendChild(root); }
+  if (!root) { root = document.createElement("div"); root.id = "clio"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Clio AI"); document.body.appendChild(root); }
   const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const DAY = 864e5, TARGET = 60, CIRC = 2 * Math.PI * 50;
   const K = { tab: "home", loading: false, missing: false, scores: [], act: [], sess: [], set: null, cards: [], decks: [], sel: "", mode: "cards", queue: [], done: 0, total: 0, pend: 0, tick: 0, qd: null, qi: 0, qs: 0, qa: false, qT: 0, form: false };
@@ -89,8 +89,8 @@
     const T = [["home", "Home", "home"], ["nb", "Notebook", "book"], ["study", "Study", "cards"], ["plan", "Plan", "cal"]];
     const nav = T.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (K.tab === t[0] ? "on" : "") + '">' + ic(t[2]) + t[1] + "</button>").join("");
     const bar = T.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (K.tab === t[0] ? "on" : "") + '">' + ic(t[2]) + t[1] + "</button>").join("");
-    return '<div class="clWrap"><div class="clTop"><div class="clLogo"><i>' + STAR + "</i>Clio</div><nav class=\"clNav\">" + nav + '</nav><button class="clX" data-a="close" aria-label="Close">' + ic("x") + "</button></div>"
-      + (K.missing && K.tab !== "home" ? '<div class="clWarn">Clio\'s study tables are not set up yet. In Supabase, open <b>SQL Editor</b>, paste the contents of <code>sql/clio.sql</code> and press Run. Until then, flashcards, quizzes and plans cannot be saved.</div>' : "")
+    return '<div class="clWrap"><div class="clTop"><div class="clLogo"><i>' + STAR + "</i>Clio AI</div><nav class=\"clNav\">" + nav + '</nav><button class="clX" data-a="close" aria-label="Close">' + ic("x") + "</button></div>"
+      + (K.missing && K.tab !== "home" ? '<div class="clWarn">Clio AI\'s study tables are not set up yet. In Supabase, open <b>SQL Editor</b>, paste the contents of <code>sql/clio.sql</code> and press Run. Until then, flashcards, quizzes and plans cannot be saved.</div>' : "")
       + body + '</div><nav class="clTabbar">' + bar + "</nav>";
   }
   function home() {
@@ -144,7 +144,7 @@
     const vals = days.map(d => mins(sec[dk(d)] || 0)), mx = Math.max(g, ...vals), tot = vals.reduce((a, b) => a + b, 0);
     const bars = days.map((d, i) => '<span class="' + (dk(d) === today ? "t" : "") + '"><i style="height:' + Math.max(4, Math.round(vals[i] / mx * 100)) + '%"></i>' + WD[d.getDay()].charAt(0) + "</span>").join("");
     const list = K.sess.filter(s => new Date(s.starts_at) >= sod(new Date()) || !s.done).filter(s => new Date(s.starts_at) >= sod(new Date()).getTime() - 7 * DAY).slice(0, 30);
-    const rows = list.length ? list.map(s => { const d = new Date(s.starts_at), tp = tparts(d); return '<div class="clSess' + (s.done ? " done" : "") + '"><button class="clCk" data-a="done" data-v="' + h(s.id) + '" data-d="' + (s.done ? 1 : 0) + '" aria-label="Mark done"></button><div class="tx"><b>' + h(s.title) + "</b><small>" + dayLabel(d) + " · " + tp[0] + " " + tp[1] + " · " + dur(s.minutes || 30) + (s.course_code ? " · " + h(s.course_code) : "") + '</small></div><button class="rm" data-a="del" data-v="' + h(s.id) + '" aria-label="Delete">' + ic("trash") + "</button></div>"; }).join("") : '<div style="font-size:14.5px;color:var(--cm);line-height:1.5">No sessions yet. Add one so Clio can remind you what is next.</div>';
+    const rows = list.length ? list.map(s => { const d = new Date(s.starts_at), tp = tparts(d); return '<div class="clSess' + (s.done ? " done" : "") + '"><button class="clCk" data-a="done" data-v="' + h(s.id) + '" data-d="' + (s.done ? 1 : 0) + '" aria-label="Mark done"></button><div class="tx"><b>' + h(s.title) + "</b><small>" + dayLabel(d) + " · " + tp[0] + " " + tp[1] + " · " + dur(s.minutes || 30) + (s.course_code ? " · " + h(s.course_code) : "") + '</small></div><button class="rm" data-a="del" data-v="' + h(s.id) + '" aria-label="Delete">' + ic("trash") + "</button></div>"; }).join("") : '<div style="font-size:14.5px;color:var(--cm);line-height:1.5">No sessions yet. Add one so Clio AI can remind you what is next.</div>';
     const cOpt = '<option value="">No course</option>' + (typeof C !== "undefined" ? C : []).map(c => '<option value="' + h(c[0]) + '">' + h(c[0] + " · " + c[1]) + "</option>").join("");
     const dflt = new Date(Date.now() + 36e5); dflt.setMinutes(0, 0, 0); const dv = dflt.getFullYear() + "-" + pad(dflt.getMonth() + 1) + "-" + pad(dflt.getDate()) + "T" + pad(dflt.getHours()) + ":00";
     const form = K.form ? '<div class="clForm"><input id="clT" maxlength="80" placeholder="What will you study? e.g. Depreciation revision"><select id="clC">' + cOpt + '</select><div class="r"><input id="clW" type="datetime-local" value="' + dv + '"><select id="clM"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></div><button class="clBtn" style="justify-content:center;padding:0 20px" data-a="saveS">Save session</button></div>' : "";
@@ -222,7 +222,7 @@
   /* ---------- open / close ---------- */
   function open(tab) {
     if (typeof sb === "undefined" || !sb) return toast("Library service is not reachable.");
-    if (!S.user) { toast("Sign in to use Clio."); return openAuth("in"); }
+    if (!S.user) { toast("Sign in to use Clio AI."); return openAuth("in"); }
     K.tab = tab || "home"; K.qd = null; K.form = false; root.classList.add("show"); document.body.style.overflow = "hidden"; root.scrollTop = 0; load();
   }
   function close() { flush(); root.classList.remove("show"); const o = ["#nbk", "#erp", "#adm", "#pjp"].some(s => document.querySelector(s) && document.querySelector(s).classList.contains("show")); if (!o) document.body.style.overflow = ""; }
@@ -232,7 +232,7 @@
   document.addEventListener("click", e => { const b = e.target.closest("[data-clio]"); if (!b) return; e.preventDefault(); if (typeof od === "function") try { od(false); } catch (x) {} open("home"); });
   window.clioOpen = open;
 
-  /* ---------- the notebook hands finished flashcards and quizzes to Clio ---------- */
+  /* ---------- the notebook hands finished flashcards and quizzes to Clio AI ---------- */
   window.clioSave = async function (kind, data, courseId, focus) {
     try {
       if (typeof sb === "undefined" || !sb || !S.user || !data) return;
@@ -246,7 +246,7 @@
         const qs = (data.questions || []).filter(x => x && x.q && Array.isArray(x.options) && x.options.length === 4); if (!qs.length) return;
         const r = await sb.from("clio_decks").insert({ id, user_id: uid(), kind: "quiz", title, course_label: label, data: { questions: qs } }); if (r.error) return;
       } else return;
-      toast("Saved to Clio · Study");
+      toast("Saved to Clio AI · Study");
     } catch (e) {}
   };
 })();
