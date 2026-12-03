@@ -2,7 +2,7 @@
 -- CLIO (study tracker) tables. Run this ONCE in Supabase:
 --   Supabase dashboard > SQL Editor > New query > paste all > Run.
 -- Safe to run again. Every student can only see and change their own rows.
--- Scores on the Clio home screen come from the cbt_scores table you already have.
+-- Scores on the Clio AI home screen come from the cbt_scores table you already have.
 -- =====================================================================
 
 -- 1. Exam date, exam name and daily goal (one row per student)
