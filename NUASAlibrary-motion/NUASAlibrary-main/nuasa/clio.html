@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clio · NUASA Library</title>
+<title>Clio AI · NUASA Library</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +42,7 @@ svg{display:block}
 
 .screen{position:relative;width:100%;height:100%;border-radius:60px;overflow:hidden}
 
-/* ===== the Clio app (light stage, same in both site themes) ===== */
+/* ===== the Clio AI app (light stage, same in both site themes) ===== */
 .clio{position:relative;isolation:isolate;width:100%;height:100%;padding:38px 112px 34px 46px;color:var(--ink);overflow:hidden;
   background:
     radial-gradient(50% 60% at 78% 0%,rgba(255,255,255,.95),transparent 65%),
@@ -407,7 +407,7 @@ body.app .screen{width:100vw;min-height:100vh;height:auto;border-radius:0}
 <body>
 <div class="poster">
   <div class="ph">
-    <h1>Clio</h1>
+    <h1>Clio AI</h1>
     <span class="pill"><i></i>NUASA Library · Foldable</span>
     <p>Your AI study companion, now <b>tracking how you learn</b> across every course.</p>
   </div>
@@ -547,7 +547,7 @@ if(!/poster/.test(location.search))document.body.classList.add('app');
 const C=[
  {k:'TAX',n:'Taxation',p:82,c:'#16a34a',s:'ok',lbl:'Taxation · mock score',num:82,trend:[['Tue',76],['Wed',79],['Today',82]],sub:'<b>Best course</b> · average of last 3 mocks · target above 60%',ai:'Up three mocks in a row. A timed set of 30 questions would lock it in.',cta:'Start timed quiz'},
  {k:'AUD',n:'Auditing',p:71,c:'#0d9488',s:'ok',lbl:'Auditing · mock score',num:71,trend:[['Tue',68],['Wed',70],['Today',71]],sub:'<b>Steady climb</b> · average of last 3 mocks · target above 60%',ai:'Slow and steady. Review your Chapter 6 flashcards before Friday’s mock.',cta:'Review flashcards'},
- {k:'FRP',n:'Financial Reporting',p:64,c:'#2f7ea1',s:'ok',lbl:'Financial Reporting · mock score',num:64,trend:[['Tue',61],['Wed',66],['Today',64]],sub:'<b>On track</b> · average of last 3 mocks · target above 60%',ai:'Consolidation questions cost you marks twice this week. Ask Clio for a worked example.',cta:'Ask Clio'},
+ {k:'FRP',n:'Financial Reporting',p:64,c:'#2f7ea1',s:'ok',lbl:'Financial Reporting · mock score',num:64,trend:[['Tue',61],['Wed',66],['Today',64]],sub:'<b>On track</b> · average of last 3 mocks · target above 60%',ai:'Consolidation questions cost you marks twice this week. Ask Clio AI for a worked example.',cta:'Ask Clio AI'},
  {k:'PSA',n:'Public Sector',p:38,c:'#e9a23b',s:'warn',warn:1,lbl:'Public Sector · mock score',num:48,trend:[['Tue',52],['Wed',49],['Today',48]],sub:'<b>Needs attention</b> · this week’s mocks · target above 60%',ai:'Third low score in a row. A 20-minute revision on Chapter 4 with your notebook would help.',cta:'Open study notebook'}
 ];
 const R=22,L=2*Math.PI*R;
