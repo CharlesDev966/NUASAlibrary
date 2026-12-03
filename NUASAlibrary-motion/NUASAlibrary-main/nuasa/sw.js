@@ -1,5 +1,5 @@
 /* NUASA Library service worker. Bump VERSION to force clients to refresh cached files. */
-const VERSION = "v31";
+const VERSION = "v32";
 const SHELL = "nuasa-shell-" + VERSION;
 const ASSETS = "nuasa-assets-" + VERSION;
 const FILES = "nuasa-files"; // files students saved for offline. Never deleted by updates.
@@ -14,6 +14,7 @@ const EXTRA = [
   "/css/community.css",
   "/css/components.css",
   "/css/drawer.css",
+  "/css/listen.css",
   "/css/mcq.css",
   "/css/motion.css",
   "/css/notebook.css",
@@ -44,6 +45,7 @@ const EXTRA = [
   "/js/app/config.js",
   "/js/app/files.js",
   "/js/app/library.js",
+  "/js/app/listen.js",
   "/js/app/masterclass.js",
   "/js/app/menu.js",
   "/js/app/notebook.js",
