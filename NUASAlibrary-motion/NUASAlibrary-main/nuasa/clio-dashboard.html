@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clio · NUASA Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#16a34a;--g2:#22c55e;--gd:#0f7a37;--ink:#0c120e;--mut:#5a655c;--soft:#8a958c;
+  --amber:#e9a23b;--amber2:#f4c77a;--bg:#07080a;
+  --d:'Bricolage Grotesque','Inter Display','Inter',system-ui,sans-serif;
+  --b:'Geist','Inter','DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--b);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== poster (presentation shell) ===== */
+.poster{position:relative;width:1600px;height:1380px;margin:0 auto;overflow:hidden;
+  background:
+   radial-gradient(60% 45% at 18% 8%,rgba(34,197,94,.28),transparent 70%),
+   radial-gradient(50% 40% at 92% 70%,rgba(34,197,94,.22),transparent 70%),
+   radial-gradient(40% 30% at 50% 105%,rgba(110,231,183,.25),transparent 70%),
+   #07080a}
+.poster:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 80% 60% at 30% 0,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 80% 60% at 30% 0,#000 10%,transparent 75%)}
+.ph{position:relative;padding:92px 110px 0;color:#e9ecef}
+.ph h1{font:800 150px/.9 var(--d);letter-spacing:-.055em}
+.ph .pill{position:absolute;left:520px;top:112px;display:inline-flex;align-items:center;gap:10px;padding:12px 26px;border:1px solid rgba(255,255,255,.18);border-radius:99px;background:rgba(255,255,255,.07);font:500 24px var(--b);color:#d8dfda;backdrop-filter:blur(10px)}
+.ph .pill i{width:10px;height:10px;border-radius:9px;background:var(--g2);box-shadow:0 0 14px var(--g2)}
+.ph p{margin-top:26px;font:400 50px/1.15 var(--d);letter-spacing:-.03em;color:#9aa59d;max-width:1000px}
+.ph p b{font-weight:500;color:#e9ecef}
+
+/* device */
+.device{position:absolute;left:100px;top:470px;width:1400px;height:870px;border-radius:78px;padding:20px;
+  background:linear-gradient(145deg,#2b2f33,#0b0c0e 40%,#1a1d20);
+  box-shadow:0 0 0 2px #3a3f44,0 0 0 4px #0a0b0c,0 80px 140px -30px rgba(0,0,0,.85),0 0 120px -20px rgba(34,197,94,.35);}
+
+.screen{position:relative;width:100%;height:100%;border-radius:60px;overflow:hidden}
+
+/* ===== the Clio app (light stage, same in both site themes) ===== */
+.clio{position:relative;isolation:isolate;width:100%;height:100%;padding:38px 112px 34px 46px;color:var(--ink);overflow:hidden;
+  background:
+    radial-gradient(50% 60% at 78% 0%,rgba(255,255,255,.95),transparent 65%),
+    radial-gradient(60% 70% at 12% 108%,rgba(34,197,94,.34),transparent 65%),
+    radial-gradient(55% 60% at 106% 70%,rgba(125,211,252,.42),transparent 62%),
+    linear-gradient(160deg,#fbfefb 0%,#e6f6ea 52%,#cdeedb 100%);}
+.clio:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='170'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.grid{display:grid;grid-template-columns:480px minmax(0,1fr);gap:34px;height:100%}
+.col{display:flex;flex-direction:column;min-width:0}
+
+.date{font-size:15px;color:var(--mut);font-weight:500}
+.hello{font:500 34px/1.1 var(--d);letter-spacing:-.035em;margin-top:4px}
+
+/* hero */
+.hero{position:relative;margin-top:22px;height:446px;border-radius:38px;padding:28px 30px;overflow:hidden;transition:background .5s;
+  background:
+    radial-gradient(80% 70% at 0% 0%,var(--h1),transparent 70%),
+    radial-gradient(70% 70% at 100% 100%,var(--h2),transparent 70%),
+    linear-gradient(140deg,var(--h1) 0%,#f3f1e2 45%,var(--h2) 100%);
+  box-shadow:0 30px 60px -34px rgba(15,122,55,.55),inset 0 0 0 1px rgba(255,255,255,.7)}
+.hero[data-s="warn"]{--h1:#f6c98a;--h2:#b8e6d0}
+.hero[data-s="ok"]{--h1:#bdecc9;--h2:#bfe3f3}
+.hero:after{content:"";position:absolute;right:-6px;top:0;bottom:0;width:150px;opacity:.55;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 2px,transparent 2px 12px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%);
+  filter:blur(.4px);border-radius:0 38px 38px 0}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 8px;border-radius:99px;background:rgba(255,255,255,.72);font-size:15px;font-weight:500;backdrop-filter:blur(8px)}
+.chip .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px var(--d)}
+.big{font:300 118px/1 var(--d);letter-spacing:-.06em;margin-top:42px}
+.big small{font-size:46px;letter-spacing:-.03em;margin-left:4px;color:#3f4a42}
+.sub{font-size:15px;line-height:1.4;color:#4a554d;margin-top:8px;max-width:300px}
+.sub b{color:var(--ink);font-weight:600}
+
+/* clio ai */
+.ai{position:relative;z-index:2;margin:-124px 20px 0 20px;border-radius:30px;padding:22px 24px 22px;background:rgba(255,255,255,.92);
+  box-shadow:0 30px 50px -28px rgba(15,100,55,.5),0 0 0 1px rgba(255,255,255,.9),0 8px 0 -2px rgba(150,220,175,.55)}
+.ai .top{display:flex;align-items:center;gap:10px;font:700 13px var(--b);letter-spacing:.04em;color:#495349}
+.ai .star{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#4ade80,#16a34a 60%,#0f7a37);box-shadow:0 6px 14px -4px rgba(22,163,74,.7)}
+.ai .star svg{width:19px;height:19px;fill:#fff;stroke:none}
+.ai p{margin-top:14px;font-size:18px;line-height:1.38;letter-spacing:-.01em;color:#1a221c}
+.trend{display:flex;margin-top:16px}
+.trend span{position:relative;flex:1;text-align:center;padding:13px 6px;border-radius:99px;font-size:15px;color:#4a554d}
+.trend span b{font:600 17px var(--b);color:var(--ink);margin-left:4px}
+.trend span:nth-child(1){background:#dff3e4;border-radius:99px 22px 22px 99px}
+.trend span:nth-child(2){background:#f6efd9;margin:0 -4px;border-radius:22px;z-index:1}
+.trend span:nth-child(3){background:linear-gradient(135deg,#f1b45a,#e9a23b);color:#4a3210;border-radius:22px 99px 99px 22px}
+.trend span:nth-child(3) b{color:#2b1c05}
+.trend[data-s="ok"] span:nth-child(3){background:linear-gradient(135deg,#5fdc8a,#22c55e);color:#07351a}
+.trend[data-s="ok"] span:nth-child(3) b{color:#04230f}
+.cta{display:flex;align-items:center;gap:16px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 20px 0 8px;border-radius:16px;font:500 17px var(--b);color:#0b3a1d;background:linear-gradient(180deg,#a7f0c1,#7fe1a5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 10px 20px -10px rgba(22,163,74,.7)}
+.btn i{width:36px;height:36px;border-radius:11px;background:#fff;display:grid;place-items:center;color:var(--gd)}
+.btn i .ic{width:19px;height:19px}
+.btn .ic.ar{width:18px;height:18px}
+.later{font-size:17px;color:#6a756c}
+
+/* right */
+.rh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;letter-spacing:.07em;color:#667168;font-weight:600;margin-top:2px}
+.rh em{font-style:normal;letter-spacing:0;font-weight:500;font-size:14px;color:#566058}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.course{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 16px 9px 9px;border-radius:99px;background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1.5px transparent,0 1px 0 rgba(255,255,255,.9);transition:box-shadow .25s,transform .2s,background .2s}
+.course:hover{background:#fff}.course:active{transform:scale(.98)}
+.course.on{background:#fff;box-shadow:inset 0 0 0 1.5px var(--g2),0 14px 26px -16px rgba(22,163,74,.7)}
+.rg{position:relative;width:54px;height:54px;flex:none}
+.rg svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.rg .in{position:absolute;inset:8px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px var(--d);letter-spacing:-.01em}
+.course b{display:block;font:600 17px/1.15 var(--b)}
+.course small{display:block;font-size:14px;color:#788379;margin-top:2px}
+.course small.w{color:#c07d12;font-weight:500}
+
+.up{margin-top:20px;display:flex;flex-direction:column;gap:11px}
+.item{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:16px;align-items:center;padding:15px 22px 15px 16px;border-radius:26px;background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+.item .bar{align-self:stretch;border-radius:9px;background:linear-gradient(#f1b45a,#5fdc8a)}
+.item .d{font-size:12px;letter-spacing:.06em;color:#6c776e;font-weight:500;text-transform:uppercase}
+.item h4{font:500 24px/1.15 var(--d);letter-spacing:-.03em;margin-top:2px}
+.item h4 small{font:400 14px var(--b);letter-spacing:0;color:#788379;margin-left:6px}
+.item .t{font:500 24px var(--d);letter-spacing:-.03em;text-align:right}
+.item .t small{font:400 13px var(--b);color:#788379;margin-left:3px;letter-spacing:0}
+.item .m{font-size:14px;color:#6c776e;text-align:right;margin-top:8px}
+.dots{display:flex;gap:4px;justify-content:flex-end;margin-top:10px}
+.dots i{width:9px;height:9px;border-radius:9px;background:#d6e6da}.dots i.f{background:linear-gradient(135deg,#4ade80,#16a34a)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.st{padding:13px 16px;border-radius:22px;background:rgba(255,255,255,.7);display:flex;align-items:center;gap:12px}
+.st .o{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none}
+.st .o .ic{width:20px;height:20px}
+.st b{display:block;font:600 21px/1 var(--d);letter-spacing:-.03em}
+.st small{display:block;font-size:12.5px;color:#788379;margin-top:3px}
+
+/* status + rails */
+.time{position:absolute;right:46px;top:36px;font:600 17px var(--b);z-index:3}
+.live{position:absolute;right:42px;top:66px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;z-index:3;color:var(--ink)}
+.live .ic{width:26px;height:26px}
+.rail{position:absolute;right:34px;display:flex;flex-direction:column;align-items:center;gap:20px;padding:18px 11px;border-radius:99px;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 12px 28px -18px rgba(15,100,55,.5);z-index:3}
+.rail.a{top:150px}.rail.b{bottom:92px}
+.rail button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:#1c241e;position:relative}
+.rail button.on{background:linear-gradient(145deg,#6ee79a,#2fcf68);color:#04230f;box-shadow:0 8px 16px -6px rgba(22,163,74,.7)}
+.rail .ic{width:23px;height:23px}
+.rail .nb{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:9px;background:var(--amber);box-shadow:0 0 0 2px #fff}
+.sbtn{position:absolute;right:42px;bottom:28px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.8);display:grid;place-items:center;z-index:3;box-shadow:inset 0 0 0 1px #fff}
+
+/* stand-alone mode (no poster): the app fills the window */
+body.app{background:#e6f6ea}
+body.app .poster{all:unset}
+body.app .ph{display:none}
+body.app .device{position:static;width:auto;height:auto;padding:0;border-radius:0;background:none;box-shadow:none;display:block}
+
+body.app .screen{width:100vw;min-height:100vh;height:auto;border-radius:0}
+@media (max-width:1100px){
+  body.app .clio{padding:24px 16px 120px;height:auto}
+  body.app .grid{grid-template-columns:1fr;gap:20px}
+  body.app .hero{height:auto;min-height:330px}
+  body.app .rail.a,body.app .live,body.app .time{display:none}
+  body.app .rail.b{display:none}
+  body.app .cgrid{grid-template-columns:1fr}
+  body.app .stats{grid-template-columns:1fr}
+}
+
+/* ===== v2: views, notebook, study, plan, mobile ===== */
+.view{display:none;height:100%;min-width:0}.view.on{display:block}
+.view.vh.on{display:flex;flex-direction:column}
+#v-home .grid{height:100%}
+.tabbar{display:none}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px #fff}
+.seg button{height:38px;padding:0 20px;border-radius:99px;font:500 15px var(--b);color:#5a655c}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 6px 14px -8px rgba(15,100,55,.6)}
+.vt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.vt h2{font:500 30px/1.1 var(--d);letter-spacing:-.035em}
+.vt small{display:block;font:400 14px var(--b);color:var(--mut);letter-spacing:0;margin-top:3px}
+.pill2{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px #fff;font:500 15px var(--b);white-space:nowrap}
+.pill2 em{font-style:normal;min-width:22px;height:22px;border-radius:99px;display:inline-grid;place-items:center;background:#22c55e;color:#04230f;font-size:12px;font-weight:700;padding:0 6px}
+
+/* notebook */
+.nb{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;flex:1;min-height:0}
+.panel{background:rgba(255,255,255,.72);border-radius:30px;box-shadow:inset 0 0 0 1px #fff,0 24px 50px -36px rgba(15,100,55,.5)}
+.src{padding:18px 16px;overflow:auto}
+.lb{font:600 12.5px var(--b);letter-spacing:.06em;color:#667168;display:block;margin:0 0 8px 2px}
+.sel{width:100%;height:46px;border-radius:14px;border:0;background:#fff;padding:0 14px;font:500 15px var(--b);color:var(--ink);box-shadow:inset 0 0 0 1px #dbe8de;appearance:none}
+.sl{display:grid;gap:8px;margin-top:14px}
+.sr{display:flex;gap:11px;padding:11px 12px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px transparent;cursor:pointer;text-align:left}
+.sr.on{box-shadow:inset 0 0 0 1.5px #22c55e;background:#f2fbf5}
+.bx{flex:none;width:20px;height:20px;border-radius:7px;border:1.6px solid #9aa89d;margin-top:1px;display:grid;place-items:center}
+.sr.on .bx{background:#22c55e;border-color:#22c55e}
+.sr.on .bx:after{content:"";width:9px;height:5px;border:2px solid #04230f;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.sr b{display:block;font:600 14.5px/1.25 var(--b)}.sr small{display:block;font-size:12.5px;color:#788379;margin-top:2px}
+.addrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.addrow button{height:40px;padding:0 14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #dbe8de;font:500 14px var(--b)}
+.fine{font-size:12.5px;color:#788379;margin-top:12px;line-height:1.45}
+.chat{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ctop{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 0}
+.ctop b{font:600 15px var(--b);color:#4a554d}
+.msgs{flex:1;min-height:0;overflow:auto;padding:14px 22px;display:flex;flex-direction:column;gap:14px}
+.u{align-self:flex-end;max-width:78%;padding:12px 18px;border-radius:22px 22px 6px 22px;background:linear-gradient(135deg,#b8f2cb,#8fe6ae);font-size:16px;color:#0b3a1d}
+.a{font-size:16.5px;line-height:1.5;color:#1a221c;max-width:92%}
+.a ul{margin:8px 0 0 20px;display:grid;gap:5px}
+.cite{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:7px;background:#d7f4e0;color:#0f7a37;font:700 12px var(--b);margin:0 2px;vertical-align:1px;cursor:pointer}
+.used{margin-top:12px;border-radius:20px;background:rgba(255,255,255,.85);overflow:hidden;box-shadow:inset 0 0 0 1px #e1ece4}
+.used>div:first-child{display:flex;justify-content:space-between;padding:12px 16px;font:600 13px var(--b);color:#5a655c}
+.ui{display:flex;gap:10px;padding:11px 16px;border-top:1px solid #e8f0ea}
+.ui.hi{background:#e2f7e9}
+.ui i{font-style:normal;flex:none;width:22px;height:22px;border-radius:7px;background:#eef3ef;display:grid;place-items:center;font:600 12px var(--b)}
+.ui b{display:block;font:600 13.5px var(--b)}
+.ui p{font-size:13px;line-height:1.4;color:#6c776e;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.make{display:flex;align-items:center;gap:8px;padding:10px 18px 6px;overflow-x:auto;scrollbar-width:none}
+.make::-webkit-scrollbar{display:none}
+.make span{font-size:13px;color:#788379;margin-right:2px;flex:none}
+.make button{flex:none;height:40px;padding:0 16px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px #dbe8de;font:500 14.5px var(--b)}
+.make button:active{transform:scale(.97)}
+.make button.dim{color:#8a958c;background:rgba(255,255,255,.55)}
+.ask{display:flex;gap:10px;padding:8px 18px 4px}
+.ask input{flex:1;min-width:0;height:54px;border-radius:99px;border:0;background:#fff;padding:0 22px;font:400 16px var(--b);color:var(--ink);box-shadow:inset 0 0 0 1px #dbe8de;outline:none}
+.ask input:focus{box-shadow:inset 0 0 0 1.5px #22c55e}
+.ask button{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#6ee79a,#22c55e);display:grid;place-items:center;color:#04230f;box-shadow:0 10px 20px -8px rgba(22,163,74,.8)}
+.disc{font-size:12px;color:#788379;text-align:center;padding:4px 18px 12px}
+.typing{display:inline-flex;gap:5px;padding:6px 0}.typing i{width:8px;height:8px;border-radius:9px;background:#22c55e;animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.tool{border-radius:22px;background:#fff;padding:16px 18px;box-shadow:inset 0 0 0 1px #e1ece4}
+.tool h5{font:600 13px var(--b);letter-spacing:.05em;color:#0f7a37;text-transform:uppercase;margin-bottom:6px}
+.sheetbg{display:none}
+
+/* study */
+.st2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;flex:1;min-height:0}
+.deck{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;min-height:0}
+.fcw{perspective:1200px;width:min(620px,100%);height:300px;cursor:pointer}
+.fc{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d}
+.fc.fl{transform:rotateY(180deg)}
+.fc>div{position:absolute;inset:0;border-radius:34px;padding:34px;display:flex;flex-direction:column;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc .f{background:linear-gradient(145deg,#fff,#eefaf1);box-shadow:inset 0 0 0 1px #fff,0 30px 50px -30px rgba(15,100,55,.6)}
+.fc .bk{transform:rotateY(180deg);background:linear-gradient(145deg,#bdecc9,#bfe3f3);box-shadow:0 30px 50px -30px rgba(15,100,55,.6)}
+.fc small{font:600 12px var(--b);letter-spacing:.08em;color:#667168;text-transform:uppercase}
+.fc h3{font:500 31px/1.18 var(--d);letter-spacing:-.035em;margin-top:10px}
+.fc p{font-size:20px;line-height:1.45;margin-top:10px;color:#173020}
+.grade{display:flex;gap:10px}
+.grade button{height:50px;padding:0 24px;border-radius:99px;font:600 16px var(--b);background:#fff;box-shadow:inset 0 0 0 1px #dbe8de}
+.grade button.g{background:linear-gradient(180deg,#a7f0c1,#7fe1a5);color:#0b3a1d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.grade button.w{background:#fde8c4;color:#7a4a05}
+.pbar{width:min(620px,100%);height:7px;border-radius:9px;background:rgba(255,255,255,.7);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#16a34a);transition:width .4s}
+.side{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px transparent;font:500 16px/1.3 var(--b);margin-top:9px}
+.opt b{flex:none;width:28px;height:28px;border-radius:9px;background:#eef3ef;display:grid;place-items:center;font:600 13px var(--b)}
+.opt.ok{box-shadow:inset 0 0 0 1.5px #22c55e;background:#effaf2}.opt.ok b{background:#22c55e;color:#04230f}
+.opt.bad{box-shadow:inset 0 0 0 1.5px #e9a23b;background:#fff6e6}.opt.bad b{background:#e9a23b;color:#fff}
+.qq{max-width:720px;width:100%;margin:0 auto;padding:26px}
+.qq h3{font:500 27px/1.2 var(--d);letter-spacing:-.03em;margin:8px 0 8px}
+.why{margin-top:14px;padding:14px 16px;border-radius:18px;background:#e6f7ec;font-size:15px;line-height:1.45;color:#173020}
+.nx{margin-top:16px;height:48px;padding:0 24px;border-radius:99px;font:600 16px var(--b);background:linear-gradient(180deg,#a7f0c1,#7fe1a5);color:#0b3a1d}
+
+/* plan */
+.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;flex:1;min-height:0;align-content:start}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+.dy{padding:12px 4px;border-radius:20px;background:rgba(255,255,255,.7);text-align:center}
+.dy small{display:block;font-size:12px;color:#788379}.dy b{display:block;font:600 19px var(--d);margin-top:2px}
+.dy i{display:block;width:7px;height:7px;border-radius:9px;margin:7px auto 0;background:#cfe0d3}.dy i.f{background:#22c55e}.dy.t{background:#fff;box-shadow:inset 0 0 0 1.5px #22c55e}
+.gl{display:flex;align-items:center;gap:22px;padding:22px}
+.gr{position:relative;width:120px;height:120px;flex:none}.gr svg{transform:rotate(-90deg)}
+.gr div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 28px/1 var(--d);letter-spacing:-.03em}
+.gr>svg{width:100%;height:100%}
+.gr small{display:block;font:400 12px var(--b);color:#788379;margin-top:3px;letter-spacing:0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:0 4px}
+.bars span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:11.5px;color:#788379}
+.bars span i{display:block;width:100%;border-radius:10px 10px 6px 6px;background:linear-gradient(#4ade80,#16a34a)}
+.bars span.t i{background:linear-gradient(#f4c77a,#e9a23b)}
+.pcard{padding:20px 22px}
+.pcard h4{font:600 13px var(--b);letter-spacing:.06em;color:#667168;text-transform:uppercase;margin-bottom:12px}
+
+/* ===== mobile / narrow ===== */
+@media (max-width:1000px){
+  body.app .screen{min-height:100vh;height:auto}
+  body.app .clio{padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(96px + env(safe-area-inset-bottom,0px));height:auto;min-height:100vh;overflow:visible}
+  body.app .view{height:auto}
+  body.app .view.vh.on{display:block}
+  body.app .grid{display:flex;flex-direction:column;gap:14px;height:auto}
+  body.app .col{display:contents}
+  body.app .hd{order:1}body.app .cb{order:2}body.app .hero{order:3}body.app .ai{order:4}body.app .ub{order:5}body.app .sb{order:6}
+  body.app .hello{font-size:30px}
+  body.app .cb .cgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:12px -16px 0;padding:2px 16px 8px;scrollbar-width:none}
+  body.app .cb .cgrid::-webkit-scrollbar{display:none}
+  body.app .course{flex:none;min-width:208px;scroll-snap-align:start}
+  body.app .hero{height:auto;min-height:0;margin-top:0;padding:22px 22px 26px;border-radius:32px}
+  body.app .big{font-size:84px;margin-top:22px}
+  body.app .big small{font-size:34px}
+  body.app .hero:after{width:90px}
+  body.app .ai{margin:0;border-radius:28px;padding:20px 20px 20px}
+  body.app .ai p{font-size:17px}
+  body.app .cta{flex-wrap:wrap;gap:12px}
+  body.app .btn{font-size:16px;height:48px;white-space:nowrap}
+  body.app .item{padding:14px 16px 14px 12px;gap:12px;border-radius:24px}
+  body.app .item h4{font-size:20px}body.app .item h4 small{display:block;margin:2px 0 0}
+  body.app .item .t{font-size:20px}
+  body.app .stats{grid-template-columns:1fr;gap:8px}
+  body.app .rail,body.app .live,body.app .time,body.app .sbtn{display:none}
+  body.app .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;padding:8px;border-radius:99px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 40px -16px rgba(10,60,30,.5),inset 0 0 0 1px #fff}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;height:54px;justify-content:center;border-radius:99px;font:500 11.5px var(--b);color:#5a655c}
+  .tabbar button .ic{width:22px;height:22px}
+  .tabbar button.on{background:linear-gradient(145deg,#b8f2cb,#8fe6ae);color:#04230f}
+  /* notebook */
+  body.app .nb{display:block}
+  body.app .src{position:fixed;left:10px;right:10px;bottom:10px;z-index:60;max-height:78vh;border-radius:30px;background:#fff;transform:translateY(120%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 60px rgba(0,0,0,.35)}
+  body.app .src.open{transform:none}
+  body.app .sheetbg{position:fixed;inset:0;z-index:55;background:rgba(5,25,12,.4);display:none}
+  body.app .sheetbg.open{display:block}
+  body.app .chat{height:calc(100vh - 176px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden;border-radius:28px;margin-bottom:84px}
+  body.app .msgs{overflow:auto;padding:12px 16px}
+  body.app .disc{display:none}
+  body.app .ask{padding:8px 12px 12px}
+  body.app .ask input{height:50px}body.app .ask button{width:50px;height:50px}
+  body.app .vt small{display:none}body.app .vt h2{white-space:nowrap}
+  body.app #v-notebook.on,body.app #v-study.on,body.app #v-plan.on{display:block}
+  body.app #newChat{display:none}
+  body.app .u{max-width:88%}body.app .a{max-width:100%;font-size:16px}
+  body.app .make{padding:8px 12px 4px}
+  body.app .vt h2{font-size:26px}
+  body.app .vt{align-items:flex-start}
+  body.app .st2,body.app .pl{display:flex;flex-direction:column}
+  body.app .deck{padding:14px 6px}
+  body.app .fcw{height:270px}
+  body.app .fc h3{font-size:26px}body.app .fc p{font-size:18px}
+  body.app .qq{padding:20px 16px}
+  body.app .gl{flex-direction:row;padding:18px}
+  body.app .gr{width:104px;height:104px}
+  body.app .wk{gap:5px}
+  body.app .dy{padding:10px 2px;border-radius:16px}
+}
+
+/* ===== phones: compact, fluid sizing ===== */
+@media (max-width:600px){
+  body.app .clio{padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(78px + env(safe-area-inset-bottom,0px))}
+  body.app .grid{gap:10px}
+  body.app .date{font-size:12.5px}
+  body.app .hello{font-size:clamp(21px,6.4vw,26px)}
+  body.app .rh{font-size:11px}body.app .rh em{font-size:12.5px}
+  body.app .cb .cgrid{margin:8px -12px 0;padding:2px 12px 6px;gap:8px}
+  body.app .course{min-width:clamp(150px,44vw,176px);padding:6px 12px 6px 6px;gap:9px}
+  body.app .rg{width:42px;height:42px}body.app .rg .in{inset:6px;font-size:10.5px}
+  body.app .course b{font-size:14px}body.app .course small{font-size:12px}
+  body.app .hero{padding:16px 16px 18px;border-radius:26px}
+  body.app .chip{font-size:12.5px;padding:5px 12px 5px 5px;gap:8px}body.app .chip .av{width:22px;height:22px;font-size:10px}
+  body.app .big{font-size:clamp(54px,17vw,68px);margin-top:14px}
+  body.app .big small{font-size:clamp(22px,7vw,28px)}
+  body.app .sub{font-size:12.5px;margin-top:6px}
+  body.app .ai{border-radius:24px;padding:15px 15px 15px}
+  body.app .ai .star{width:28px;height:28px;border-radius:9px}body.app .ai .star svg{width:16px;height:16px}
+  body.app .ai .top{font-size:11px}
+  body.app .ai p{font-size:14.5px;margin-top:10px;line-height:1.35}
+  body.app .trend{margin-top:12px}body.app .trend span{padding:10px 4px;font-size:12.5px}body.app .trend span b{font-size:14px}
+  body.app .cta{margin-top:12px;gap:10px}
+  body.app .btn{height:42px;font-size:14px;padding:0 14px 0 6px;gap:8px;border-radius:14px}
+  body.app .btn i{width:30px;height:30px;border-radius:10px}body.app .btn i .ic{width:16px;height:16px}
+  body.app .later{font-size:14px}
+  body.app .up{gap:8px;margin-top:12px}
+  body.app .item{padding:11px 14px 11px 10px;gap:10px;border-radius:20px}
+  body.app .item .d{font-size:10.5px}
+  body.app .item h4{font-size:16.5px}body.app .item h4 small{font-size:12px}
+  body.app .item .t{font-size:16.5px}body.app .item .t small{font-size:11px}
+  body.app .item .m{font-size:12px;margin-top:4px}
+  body.app .dots{margin-top:6px}body.app .dots i{width:7px;height:7px}
+  body.app .ub .rh{margin-top:6px!important}
+  body.app .stats{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:0}
+  body.app .st{flex-direction:column;align-items:flex-start;gap:8px;padding:11px 11px;border-radius:18px}
+  body.app .st .o{width:30px;height:30px;border-radius:10px}body.app .st .o .ic{width:16px;height:16px}
+  body.app .st b{font-size:15px}body.app .st small{font-size:11px}
+  /* tab bar */
+  body.app .tabbar{left:10px;right:10px;padding:5px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .tabbar button{height:44px;font-size:10.5px;gap:2px}.tabbar button .ic{width:19px;height:19px}
+  /* notebook */
+  body.app .vt{margin-bottom:10px}body.app .vt h2{font-size:21px}
+  body.app .pill2{height:36px;padding:0 13px;font-size:13.5px}body.app .pill2 em{min-width:19px;height:19px;font-size:11px}
+  body.app .chat{height:calc(100vh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin-bottom:68px;border-radius:24px}
+  body.app .msgs{padding:10px 12px;gap:11px}
+  body.app .u{font-size:14.5px;padding:10px 14px;border-radius:18px 18px 5px 18px}
+  body.app .a{font-size:14.5px;line-height:1.45}
+  body.app .cite{min-width:18px;height:18px;font-size:11px}
+  body.app .used>div:first-child{padding:10px 12px;font-size:12px}
+  body.app .ui{padding:9px 12px;gap:8px}body.app .ui b{font-size:12.5px}body.app .ui p{font-size:12px}
+  body.app .make{gap:6px;padding:6px 10px 2px}body.app .make button{height:34px;padding:0 13px;font-size:13px}body.app .make span{font-size:12px}
+  body.app .ask{padding:6px 10px 10px;gap:8px}
+  body.app .ask input{height:44px;font-size:15px;padding:0 16px}body.app .ask button{width:44px;height:44px}
+  body.app .src{padding:16px 14px}body.app .sr b{font-size:13.5px}body.app .sel{height:42px;font-size:14px}
+  /* study */
+  body.app .fcw{height:220px}
+  body.app .fc>div{padding:22px;border-radius:26px}
+  body.app .fc h3{font-size:21px}body.app .fc p{font-size:16px}
+  body.app .grade button{height:44px;padding:0 20px;font-size:14.5px}
+  body.app .qq{padding:14px 10px}body.app .qq h3{font-size:21px}
+  body.app .opt{font-size:14.5px;padding:11px 12px;gap:10px;border-radius:16px}body.app .opt b{width:24px;height:24px;font-size:12px}
+  body.app .why{font-size:14px}body.app .nx{height:44px;font-size:15px}
+  body.app .seg button{height:34px;padding:0 14px;font-size:13.5px}
+  body.app .pcard{padding:16px 16px}
+  /* plan */
+  body.app .dy b{font-size:16px}body.app .dy small{font-size:10.5px}
+  body.app .gr{width:88px;height:88px}body.app .gr div{font-size:22px}
+  body.app .bars{height:96px}
+  body.app .pl{gap:10px}
+}
+@media (max-width:350px){
+  body.app .course{min-width:140px}
+  body.app .stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="ph">
+    <h1>Clio</h1>
+    <span class="pill"><i></i>NUASA Library · Foldable</span>
+    <p>Your AI study companion, now <b>tracking how you learn</b> across every course.</p>
+  </div>
+  <div class="device"><div class="screen">
+
+  <div class="clio" id="clio">
+    <div class="time">9:41</div>
+    <div class="live" title="Offline ready"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/><path d="M3.2 10A14 14 0 0 1 20.8 10" opacity=".0"/></svg></div>
+    <div class="rail a">
+      <button aria-label="Alerts"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="nb"></i></button>
+      <button data-v="plan" aria-label="Study plan"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
+      <button data-v="notebook" aria-label="Add sources"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M12 7v6M9 10h6" /><path d="M19 17v4H6.5A2.5 2.5 0 0 1 4 19.5"/></svg></button>
+    </div>
+    <div class="rail b">
+      <button data-v="home" class="on" aria-label="Home"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
+      <button data-v="notebook" aria-label="Notebook"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>
+      <button data-v="study" aria-label="Flashcards and quiz"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="11" rx="2.5"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/></svg></button>
+      <button data-v="plan" aria-label="Plan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg></button>
+    </div>
+    <button class="sbtn" aria-label="Search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+
+    <div class="view on" id="v-home"><div class="grid">
+      <div class="col">
+        <div class="hd"><div class="date">Thursday, 3 December</div>
+        <div class="hello">Good morning, Mfon</div></div>
+        <div class="hero" id="hero" data-s="warn">
+          <span class="chip"><span class="av" id="hAv"></span><span id="hLbl"></span></span>
+          <div class="big"><span id="hNum"></span><small>%</small></div>
+          <div class="sub" id="hSub"></div>
+        </div>
+        <div class="ai">
+          <div class="top"><span class="star"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3-6.3-2.2 6.3-2.2z"/></svg></span>CLIO AI</div>
+          <p id="aiTxt"></p>
+          <div class="trend" id="trend"></div>
+          <div class="cta">
+            <button class="btn"><i><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></i><span id="cta"></span><svg class="ic ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button class="later">Not now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="cb"><div class="rh"><span>YOUR COURSES · 400L</span><em id="onTrack"></em></div>
+        <div class="cgrid" id="courses"></div></div>
+
+        <div class="ub"><div class="rh" style="margin-top:22px"><span>UP NEXT</span><em>See all</em></div>
+        <div class="up">
+          <div class="item"><i class="bar"></i><div><div class="d">Today</div><h4>Taxation quiz <small>20 questions</small></h4></div><div><div class="t">1:00<small>PM</small></div><div class="m">Day 3 of 7</div><div class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div></div></div>
+          <div class="item"><i class="bar"></i><div><div class="d">Today</div><h4>Public Sector notebook <small>Ch. 4</small></h4></div><div><div class="t">4:00<small>PM</small></div><div class="m">After lectures</div></div></div>
+          <div class="item"><i class="bar"></i><div><div class="d">Friday</div><h4>ICAN mock exam <small>60 min</small></h4></div><div><div class="t">10:30<small>AM</small></div><div class="m">Reminder set</div></div></div>
+        </div></div>
+
+        <div class="stats sb">
+          <div class="st"><span class="o" style="background:#fde8c4;color:#b9740a"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5 5 9.5a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2-.6-3 .2-5.3 1-7.5z"/></svg></span><div><b>6 days</b><small>Study streak</small></div></div>
+          <div class="st"><span class="o" style="background:#d6f3df;color:#12803f"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="11" rx="2.5"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/></svg></span><div><b>24 cards</b><small>Due for review</small></div></div>
+          <div class="st"><span class="o" style="background:#d9edf8;color:#1d6f9c"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg></span><div><b>18 days</b><small>To first paper</small></div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- NOTEBOOK -->
+    <div class="view vh" id="v-notebook">
+      <div class="vt"><div><h2>Study Notebook</h2><small>Answers come only from the sources you pick</small></div>
+        <div style="display:flex;gap:8px"><button class="pill2" id="srcBtn">Sources <em id="srcCnt">2</em></button><button class="pill2" id="newChat">New chat</button></div></div>
+      <div class="nb">
+        <div class="panel src" id="srcPanel">
+          <label class="lb" for="course">COURSE</label>
+          <select class="sel" id="course"><option>ACC 201 · Financial Accounting</option><option>Taxation</option><option>Auditing</option><option>Public Sector Accounting</option></select>
+          <label class="lb" style="margin-top:16px">LIBRARY FILES · pick up to 8</label>
+          <div class="sl" id="srcList"></div>
+          <div class="addrow"><button>Add my own file</button><button>Paste text</button></div>
+          <p class="fine">Files are read on your device. Only the passages that match your question are sent to the AI.</p>
+        </div>
+        <div class="panel chat">
+          <div class="msgs" id="msgs">
+            <div class="u">What is depreciation and its methods?</div>
+            <div class="a" id="firstA">Depreciation is the systematic allocation of cost over useful life <span class="cite">1</span>. Two common methods are:
+              <ul><li>Straight-line, equal charge each year <span class="cite">1</span></li><li>Reducing balance, higher early charge <span class="cite">2</span></li></ul>
+              <div class="used"><div><span>Sources used (3)</span><span>–</span></div>
+                <div class="ui hi"><i>1</i><div><b>ACC 201 Depreciation Notes · page 1</b><p>Depreciation is the systematic allocation of the depreciable amount of an asset over its useful life. The straight-line method charges an equal amount each year.</p></div></div>
+                <div class="ui"><i>2</i><div><b>ACC 201 Depreciation Notes · page 1</b><p>The reducing balance method applies a fixed percentage to the carrying amount each year, so the charge is higher in early years.</p></div></div>
+                <div class="ui"><i>3</i><div><b>ACC 201 Lecture 3 · page 2</b><p>Choose the method that matches how the asset is consumed, then apply it consistently from year to year.</p></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="make"><span>Make</span><button data-mk="summary">Summary</button><button data-mk="guide">Study guide</button><button data-mk="faq">FAQ</button><button data-mk="quiz">Quiz</button><button data-mk="cards">Flashcards</button><button class="dim" data-mk="focus">Focus…</button></div>
+          <div class="ask"><input id="q" placeholder="Ask about your sources…" autocomplete="off"><button id="send" aria-label="Send"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+          <div class="disc">Answers come only from your selected sources and can still be wrong. Check important points in the original material.</div>
+        </div>
+      </div>
+      <div class="sheetbg" id="sheetBg"></div>
+    </div>
+
+    <!-- STUDY -->
+    <div class="view vh" id="v-study">
+      <div class="vt"><div><h2>Study</h2><small id="stSub">24 cards due · from ACC 201 Depreciation Notes</small></div>
+        <div class="seg"><button class="on" data-st="cards">Flashcards</button><button data-st="quiz">Quiz</button></div></div>
+      <div class="st2">
+        <div class="panel deck" id="deckPane">
+          <div class="fcw" id="fcw"><div class="fc" id="fc"><div class="f"><small id="fcN">Card 1 of 5 · tap to flip</small><h3 id="fcQ"></h3></div><div class="bk"><small>Answer</small><p id="fcA"></p></div></div></div>
+          <div class="pbar"><i id="fcBar"></i></div>
+          <div class="grade"><button class="w" data-g="0">Again</button><button data-g="1">Good</button><button class="g" data-g="2">Easy</button></div>
+        </div>
+        <div class="panel" id="quizPane" style="display:none;overflow:auto"><div class="qq" id="qz"></div></div>
+        <div class="side">
+          <div class="pcard panel"><h4>Today’s review</h4><div class="gl" style="padding:0"><div class="gr" style="width:96px;height:96px"><svg viewBox="0 0 120 120" width="96" height="96"><circle cx="60" cy="60" r="50" fill="none" stroke="#d9eadf" stroke-width="10"/><circle id="rv" cx="60" cy="60" r="50" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 314"/></svg><div id="rvT" style="font-size:24px">0/5</div></div><div style="font-size:14px;color:#5a655c;line-height:1.45">Cards you mark <b style="color:#0c120e">Again</b> come back sooner. <b style="color:#0c120e">Easy</b> ones wait longer.</div></div></div>
+          <div class="pcard panel"><h4>Made from your notebook</h4><div style="display:grid;gap:8px;font-size:15px"><div class="sr on" style="cursor:default"><span class="bx"></span><div><b>ACC 201 Depreciation Notes</b><small>5 cards · 3 quiz questions</small></div></div><div class="sr" style="cursor:default"><span class="bx"></span><div><b>ACC 201 Lecture 3</b><small>Not selected</small></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAN -->
+    <div class="view vh" id="v-plan">
+      <div class="vt"><div><h2>Study plan</h2><small>Week of 30 November · 6 day streak</small></div><button class="pill2">+ Add session</button></div>
+      <div class="wk" id="wk"></div>
+      <div class="pl">
+        <div class="panel pcard"><h4>Today’s goal</h4><div class="gl" style="padding:0"><div class="gr"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="#d9eadf" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="235 314"/></svg><div><span>45<small>of 60 min</small></span></div></div><div style="font-size:15px;line-height:1.5;color:#4a554d">15 minutes to hit today’s goal. One flashcard round on <b style="color:#0c120e">Depreciation</b> does it.</div></div></div>
+        <div class="panel pcard"><h4>Study time this week</h4><div class="bars" id="bars"></div></div>
+        <div class="panel pcard"><h4>Coming up</h4><div style="display:grid;gap:10px;font-size:15px"><div style="display:flex;justify-content:space-between"><b>Taxation quiz</b><span style="color:#788379">Today · 1:00 PM</span></div><div style="display:flex;justify-content:space-between"><b>Public Sector notebook</b><span style="color:#788379">Today · 4:00 PM</span></div><div style="display:flex;justify-content:space-between"><b>ICAN mock exam</b><span style="color:#788379">Fri · 10:30 AM</span></div></div></div>
+        <div class="panel pcard"><h4>Exam countdown</h4><div style="font:300 64px/1 var(--d);letter-spacing:-.05em">18<small style="font:400 18px var(--b);letter-spacing:0;color:#788379;margin-left:8px">days to first paper</small></div><div class="pbar" style="width:100%;margin-top:14px"><i style="width:62%"></i></div><div class="fine">62% of your syllabus covered</div></div>
+      </div>
+    </div>
+
+    <nav class="tabbar" id="tabbar">
+      <button data-v="home" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button data-v="notebook"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Notebook</button>
+      <button data-v="study"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="11" rx="2.5"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/></svg>Study</button>
+      <button data-v="plan"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Plan</button>
+    </nav>
+  </div>
+
+  </div></div>
+</div>
+
+<script>
+if(!/poster/.test(location.search))document.body.classList.add('app');
+const C=[
+ {k:'TAX',n:'Taxation',p:82,c:'#16a34a',s:'ok',lbl:'Taxation · mock score',num:82,trend:[['Tue',76],['Wed',79],['Today',82]],sub:'<b>Best course</b> · average of last 3 mocks · target above 60%',ai:'Up three mocks in a row. A timed set of 30 questions would lock it in.',cta:'Start timed quiz'},
+ {k:'AUD',n:'Auditing',p:71,c:'#0d9488',s:'ok',lbl:'Auditing · mock score',num:71,trend:[['Tue',68],['Wed',70],['Today',71]],sub:'<b>Steady climb</b> · average of last 3 mocks · target above 60%',ai:'Slow and steady. Review your Chapter 6 flashcards before Friday’s mock.',cta:'Review flashcards'},
+ {k:'FRP',n:'Financial Reporting',p:64,c:'#2f7ea1',s:'ok',lbl:'Financial Reporting · mock score',num:64,trend:[['Tue',61],['Wed',66],['Today',64]],sub:'<b>On track</b> · average of last 3 mocks · target above 60%',ai:'Consolidation questions cost you marks twice this week. Ask Clio for a worked example.',cta:'Ask Clio'},
+ {k:'PSA',n:'Public Sector',p:38,c:'#e9a23b',s:'warn',warn:1,lbl:'Public Sector · mock score',num:48,trend:[['Tue',52],['Wed',49],['Today',48]],sub:'<b>Needs attention</b> · this week’s mocks · target above 60%',ai:'Third low score in a row. A 20-minute revision on Chapter 4 with your notebook would help.',cta:'Open study notebook'}
+];
+const R=22,L=2*Math.PI*R;
+function ring(c){return `<div class="rg"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="${R}" fill="none" stroke="#d9eadf" stroke-width="4"/><circle cx="27" cy="27" r="${R}" fill="none" stroke="${c.c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${L*c.p/100} ${L}"/></svg><div class="in"><span style="width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:${c.c}">${c.k}</span></div></div>`}
+function paint(i){
+  const c=C[i];
+  document.querySelectorAll('.course').forEach((e,j)=>e.classList.toggle('on',j===i));
+  document.getElementById('hero').dataset.s=c.s;
+  document.getElementById('hAv').style.background=c.c;
+  document.getElementById('hAv').textContent=c.k[0];
+  document.getElementById('hLbl').textContent=c.lbl;
+  document.getElementById('hNum').textContent=c.num;
+  document.getElementById('hSub').innerHTML=c.sub;
+  document.getElementById('aiTxt').textContent=c.ai;
+  document.getElementById('cta').textContent=c.cta;
+  const t=document.getElementById('trend');t.dataset.s=c.s;
+  t.innerHTML=c.trend.map(x=>`<span>${x[0]}<b>${x[1]}</b></span>`).join('');
+}
+const box=document.getElementById('courses');
+box.innerHTML=C.map((c,i)=>`<button class="course" data-i="${i}">${ring(c)}<span><b>${c.n}</b><small class="${c.warn?'w':''}">${c.warn?'Behind · ':''}${c.p}% done</small></span></button>`).join('');
+box.addEventListener('click',e=>{const b=e.target.closest('.course');if(b)paint(+b.dataset.i)});
+document.getElementById('onTrack').textContent=C.filter(c=>!c.warn).length+' of '+C.length+' on track';
+paint(3);
+
+/* ---------- navigation ---------- */
+function show(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v&&(b.closest('.rail.b')||b.closest('.tabbar'))));
+  window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
+document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>show('notebook')));
+
+/* ---------- notebook ---------- */
+const SRC=[['ACC 201 Depreciation Notes','PDF · 12 pages',1],['ACC 201 Lecture 3 · Inventory','PDF · 18 pages',1],['ACC 201 Past Questions 2023','PDF · 9 pages',0],['ACC 201 Lecture 1 · Accounting concepts','PDF · 14 pages',0]];
+const sl=document.getElementById('srcList');
+function drawSrc(){sl.innerHTML=SRC.map((x,i)=>`<div class="sr ${x[2]?'on':''}" data-i="${i}"><span class="bx"></span><div><b>${x[0]}</b><small>${x[1]}</small></div></div>`).join('');document.getElementById('srcCnt').textContent=SRC.filter(x=>x[2]).length}
+drawSrc();
+sl.addEventListener('click',e=>{const r=e.target.closest('.sr');if(r){SRC[+r.dataset.i][2]^=1;drawSrc()}});
+const panel=document.getElementById('srcPanel'),bg=document.getElementById('sheetBg');
+function sheet(o){panel.classList.toggle('open',o);bg.classList.toggle('open',o)}
+document.getElementById('srcBtn').onclick=()=>sheet(!panel.classList.contains('open'));bg.onclick=()=>sheet(false);
+const msgs=document.getElementById('msgs'),first=msgs.innerHTML;
+document.getElementById('newChat').onclick=()=>{msgs.innerHTML='<div class="a" style="color:#788379">Ask a question about your selected sources, or tap Make to create a summary, study guide, FAQ, quiz or flashcards.</div>'};
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function add(h,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=h;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function reply(h){const t=add('<span class="typing"><i></i><i></i><i></i></span>','a');setTimeout(()=>{t.innerHTML=h;msgs.scrollTop=msgs.scrollHeight},650)}
+const OUT={
+ summary:'<div class="tool"><h5>Summary</h5>Depreciation spreads the cost of an asset over its useful life <span class="cite">1</span>. Straight-line charges the same amount every year, while reducing balance charges more in the early years <span class="cite">2</span>. Pick the method that matches how the asset is used and apply it consistently <span class="cite">3</span>.</div>',
+ guide:'<div class="tool"><h5>Study guide</h5><b>Key terms</b><ul><li>Depreciable amount: cost less residual value <span class="cite">1</span></li><li>Carrying amount: cost less accumulated depreciation <span class="cite">2</span></li></ul><b style="display:block;margin-top:10px">Be able to</b><ul><li>Compute straight-line and reducing balance charges</li><li>Explain why the method must be applied consistently <span class="cite">3</span></li></ul></div>',
+ faq:'<div class="tool"><h5>FAQ</h5><b>Does land depreciate?</b><br>Usually not, because it has an unlimited useful life.<br><br><b>Can I change the method?</b><br>Only when the pattern of benefit changes, and you must disclose it <span class="cite">3</span>.</div>'
+};
+document.querySelector('.make').addEventListener('click',e=>{
+  const k=e.target.closest('button');if(!k)return;const m=k.dataset.mk;
+  if(OUT[m]){add(k.textContent,'u');reply(OUT[m])}
+  else if(m==='quiz'){stTab('quiz');show('study')}
+  else if(m==='cards'){stTab('cards');show('study')}
+  else{const q=document.getElementById('q');q.value='Focus on ';q.focus()}
+});
+function ask(){const q=document.getElementById('q'),v=q.value.trim();if(!v)return;add(esc(v),'u');q.value='';
+  reply('Reducing balance applies a fixed percentage to the carrying amount each year <span class="cite">2</span>. If an asset costs ₦1,000,000 and the rate is 20%, year one is ₦200,000 and year two is ₦160,000.<div style="margin-top:8px;font-size:13px;color:#788379">Demo answer. In the app, this comes from your selected files.</div>')}
+document.getElementById('send').onclick=ask;document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+
+/* ---------- study ---------- */
+const CARDS=[['What is depreciation?','The systematic allocation of the depreciable amount of an asset over its useful life.'],['How does straight-line work?','It charges an equal amount each year: (cost − residual value) ÷ useful life.'],['How does reducing balance work?','A fixed percentage is applied to the carrying amount, so early years carry a higher charge.'],['What is carrying amount?','Cost less accumulated depreciation.'],['Does land depreciate?','Usually not, because its useful life is unlimited.']];
+let ci=0,done=0;const fc=document.getElementById('fc');
+function card(){fc.classList.remove('fl');document.getElementById('fcQ').textContent=CARDS[ci][0];document.getElementById('fcA').textContent=CARDS[ci][1];document.getElementById('fcN').textContent=`Card ${ci+1} of ${CARDS.length} · tap to flip`;document.getElementById('fcBar').style.width=(done/CARDS.length*100)+'%';
+  document.getElementById('rvT').textContent=done+'/'+CARDS.length;document.getElementById('rv').setAttribute('stroke-dasharray',(314*done/CARDS.length)+' 314')}
+document.getElementById('fcw').onclick=()=>fc.classList.toggle('fl');
+document.querySelector('.grade').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;done=Math.min(CARDS.length,done+1);ci=(ci+1)%CARDS.length;card()});
+card();
+const QZ=[['Which method gives the highest charge in year one?',['Straight-line','Reducing balance','Units of production','They are equal'],1,'Reducing balance applies the rate to the full carrying amount, so the first charge is the largest.'],['Depreciable amount is…',['Cost','Cost less residual value','Carrying amount','Fair value'],1,'Depreciable amount = cost − residual value.'],['A machine costs ₦500,000, residual ₦50,000, life 5 years. Straight-line charge per year?',['₦100,000','₦90,000','₦110,000','₦50,000'],1,'(500,000 − 50,000) ÷ 5 = ₦90,000.']];
+let qi=0,qs=0,ans=false;
+function quiz(){const q=document.getElementById('qz');
+  if(qi>=QZ.length){q.innerHTML=`<small style="font:600 12px var(--b);letter-spacing:.08em;color:#667168">RESULT</small><h3>You got ${qs} of ${QZ.length}</h3><p style="color:#5a655c">${qs===QZ.length?'Perfect. Move on to Lecture 3.':'Review the missed cards, then try again.'}</p><button class="nx" id="again">Try again</button>`;document.getElementById('again').onclick=()=>{qi=0;qs=0;quiz()};return}
+  const x=QZ[qi];ans=false;
+  q.innerHTML=`<small style="font:600 12px var(--b);letter-spacing:.08em;color:#667168">QUESTION ${qi+1} OF ${QZ.length}</small><h3>${x[0]}</h3>`+x[1].map((o,i)=>`<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b>${o}</button>`).join('')+'<div id="why"></div>'}
+document.getElementById('qz').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||ans)return;ans=true;const x=QZ[qi],i=+o.dataset.i;
+  document.querySelectorAll('.opt').forEach((b,j)=>{if(j===x[2])b.classList.add('ok');else if(j===i)b.classList.add('bad')});if(i===x[2])qs++;
+  document.getElementById('why').innerHTML=`<div class="why">${x[3]}</div><button class="nx" id="nx">${qi===QZ.length-1?'See result':'Next question'}</button>`;document.getElementById('nx').onclick=()=>{qi++;quiz()}});
+quiz();
+function stTab(t){document.querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b.dataset.st===t));document.getElementById('deckPane').style.display=t==='cards'?'':'none';document.getElementById('quizPane').style.display=t==='quiz'?'':'none';document.getElementById('stSub').textContent=t==='cards'?'24 cards due · from ACC 201 Depreciation Notes':'3 questions · from ACC 201 Depreciation Notes'}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)stTab(b.dataset.st)});
+
+/* ---------- plan ---------- */
+document.getElementById('wk').innerHTML=[['Mon',30,1],['Tue',1,1],['Wed',2,1],['Thu',3,1,1],['Fri',4,0],['Sat',5,0],['Sun',6,0]].map(d=>`<div class="dy ${d[3]?'t':''}"><small>${d[0]}</small><b>${d[1]}</b><i class="${d[2]?'f':''}"></i></div>`).join('');
+document.getElementById('bars').innerHTML=[['M',60],['T',45],['W',75],['T',45,1],['F',0],['S',0],['S',0]].map(b=>`<span class="${b[2]?'t':''}"><i style="height:${Math.max(b[1],4)}%"></i>${b[0]}</span>`).join('');
+
+const P=new URLSearchParams(location.search);if(P.get('view'))show(P.get('view'));if(P.get('tab'))stTab(P.get('tab'));if(P.get('sheet'))sheet(true);
+</script>
+</body>
+</html>
