@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accountancy Challenge CBT – NUASA E-Library</title>
+<meta name="claude:search" content="A computer-based test (CBT) quiz for NUASA students preparing for Accountancy Challenge Nigeria 2027, Season 10. Students pick an area such as IFRS or Financial Management, answer timed multiple-choice questions, see their score and download a green result card to post on WhatsApp.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#06361c;--bg2:#0d6b38;--card:#0f4a2a;--ink:#fff;--mute:#cfe8d8;--gold:#f5b82e;--ok:#3ddc84;--bad:#ff6b6b;--line:rgba(255,255,255,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 60%);background-attachment:fixed;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+header{text-align:center;padding:8px 0 14px}
+header img{width:92px;height:92px;border-radius:50%;border:4px solid var(--gold);background:#fff}
+h1{font-size:1.5rem;margin:10px 0 2px;letter-spacing:.3px}
+.sub{color:var(--gold);font-weight:700;font-size:.95rem}
+.tag{color:var(--mute);font-size:.85rem;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+label{display:block;font-weight:700;margin:10px 0 6px}
+input[type=text]{width:100%;padding:13px;border-radius:12px;border:2px solid var(--line);background:#06361c;color:#fff;font-size:1rem}
+input:focus{outline:none;border-color:var(--gold)}
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+@media(max-width:480px){.areas{grid-template-columns:1fr}}
+.area{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;border:2px solid var(--line);background:#0c5a31;cursor:pointer;text-align:left;color:#fff;font:inherit}
+.area[aria-pressed=true]{border-color:var(--gold);background:#12803f}
+.area[disabled]{opacity:.45;cursor:not-allowed}
+.area .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#06361c;font-weight:800;display:grid;place-items:center}
+.area small{display:block;color:var(--mute)}
+.btn{display:inline-block;border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;background:var(--gold);color:#06361c;margin:6px 6px 0 0}
+.btn.alt{background:transparent;color:#fff;border:2px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%;margin-right:0}
+.err{color:#ffd0d0;font-weight:700;min-height:1.2em;margin-top:8px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold);font-size:1.15rem}
+.timer.low{color:var(--bad)}
+.tagarea{font-size:.8rem;background:var(--gold);color:#06361c;padding:3px 10px;border-radius:99px;font-weight:800}
+.q{font-size:1.1rem;font-weight:700;margin:6px 0 14px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;padding:13px;margin:8px 0;border-radius:14px;border:2px solid var(--line);background:#0c5a31;color:#fff;font:inherit;cursor:pointer}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
+.opt.sel{border-color:var(--gold);background:#12803f}
+.opt.sel b{background:var(--gold);color:#06361c}
+.opt.right{border-color:var(--ok);background:#145c35}
+.opt.wrong{border-color:var(--bad);background:#5c1f1f}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px}
+.grid button{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#0c5a31;color:#fff;font-size:.75rem;cursor:pointer;padding:0}
+.grid button.done{background:#12803f;border-color:var(--gold)}
+.grid button.cur{outline:2px solid var(--gold)}
+.big{font-size:3.4rem;font-weight:900;color:var(--gold);line-height:1}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.row .nm{flex:0 0 120px;font-size:.85rem}
+.row .tr{flex:1;height:14px;background:rgba(255,255,255,.15);border-radius:9px;overflow:hidden}
+.row .fl{height:100%;background:var(--gold)}
+.row .v{flex:0 0 58px;text-align:right;font-weight:800;font-size:.9rem}
+#cardimg{width:100%;border-radius:14px;border:3px solid var(--gold);display:block;margin:10px 0}
+.hide{display:none}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.note{color:var(--mute);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img src="/logo.jpg" alt="NUASA UNIUYO logo">
+<h1>Accountancy Challenge CBT</h1>
+<div class="sub">Nigeria 2027 · Season 10 Selection Quiz</div>
+<div class="tag">Brought to you by NUASA E-Library</div>
+</header>
+
+<section id="load"><div class="card" style="text-align:center">Checking your login…</div></section>
+<section id="auth" class="hide"><div class="card">
+<b id="atitle" style="font-size:1.1rem">Sign in to take the quiz</b>
+<p class="note" id="asub">Use your NUASA E-Library account. New here? Create one in a minute.</p>
+<div id="upf" class="hide"><label for="aname">Full name</label><input id="aname" type="text" maxlength="40" autocomplete="name"></div>
+<label for="aem">Email</label><input id="aem" type="text" inputmode="email" autocomplete="email">
+<label for="apw">Password</label><input id="apw" type="password" autocomplete="current-password" style="width:100%;padding:13px;border-radius:12px;border:2px solid var(--line);background:#06361c;color:#fff;font-size:1rem">
+<div class="err" id="aerr"></div>
+<button class="btn full" id="ago">Sign in</button>
+<p class="note" style="text-align:center"><a href="#" id="asw" style="color:var(--gold)">New here? Create an account</a><br>Forgot your password? Reset it on <a href="/" style="color:var(--gold)">NUASA E-Library</a>.</p>
+</div></section>
+<section id="start" class="hide">
+<p class="note" style="text-align:right;margin:0"><span id="who"></span> · <a href="#" id="so" style="color:var(--gold)">Sign out</a></p>
+<div class="card">
+<p style="margin-top:0">Take this CBT to prepare for the national competition. Only <b>6 students</b> will be selected, one per area. You will see your score immediately and can download a result card to post on the NUASA WhatsApp group.</p>
+<label for="nm">Full name</label>
+<input id="nm" type="text" maxlength="40" placeholder="e.g. Aniekan Udoh" autocomplete="name">
+<label for="mt">Matric number (optional)</label>
+<input id="mt" type="text" maxlength="20" placeholder="e.g. 20/AC/0000">
+<label>Choose your area</label>
+<div class="areas" id="areas"></div>
+<div class="err" id="serr"></div>
+<button class="btn full" id="go">Start quiz</button>
+<p class="note">Each question is worth 1 mark. Time allowed is 1 minute per question. Questions and options are shuffled for every student.</p>
+</div>
+</section>
+
+<section id="quiz" class="hide">
+<div class="bar"><span class="tagarea" id="qarea"></span><span id="qpos" class="note"></span><span class="timer" id="timer"></span></div>
+<div class="card"><div class="q" id="qtext"></div><div id="opts"></div>
+<div><button class="btn alt" id="prev">← Previous</button><button class="btn" id="next">Next →</button></div></div>
+<div class="card"><b>Question map</b><div class="grid" id="map"></div>
+<button class="btn full" id="submit" style="margin-top:14px">Submit quiz</button>
+<div id="confirm" class="hide"><p id="ctext" style="font-weight:700"></p><button class="btn" id="yes">Yes, submit</button><button class="btn alt" id="no">Keep going</button></div></div>
+</section>
+
+<section id="result" class="hide">
+<div class="card" style="text-align:center">
+<div class="note" id="rname"></div>
+<div class="big" id="rscore"></div>
+<div id="rline" style="font-weight:800;margin-top:6px"></div>
+<div id="bars" style="text-align:left;margin-top:14px"></div><p class="note" id="saved" style="margin-bottom:0"></p></div>
+<div class="card"><b>Your result card</b>
+<img id="cardimg" alt="Your NUASA result card">
+<button class="btn" id="dl">Download JPG</button><button class="btn alt" id="sh">Share to WhatsApp</button>
+<div class="err" id="derr"></div>
+<p class="note">Post the downloaded picture on the NUASA WhatsApp group. Selection is based on the top scorers in each area.</p></div>
+<div class="card"><b>Review your answers</b><div id="review"></div></div>
+<button class="btn full" id="again">Take another area</button>
+</section>
+</div>
+<script>
+const BANK={};
+// [question, CORRECT, wrong1, wrong2, wrong3]
+BANK.ifrs=[
+["Which body issues IFRS Accounting Standards?","International Accounting Standards Board (IASB)","International Federation of Accountants (IFAC)","International Auditing and Assurance Standards Board (IAASB)","Financial Reporting Council of Nigeria (FRC)"],
+["What is the first step of the IFRS 15 five-step revenue model?","Identify the contract(s) with a customer","Identify the performance obligations","Determine the transaction price","Recognise revenue when control transfers"],
+["Under IAS 2, inventories are measured at:","The lower of cost and net realisable value","The higher of cost and net realisable value","Replacement cost","Selling price less profit margin"],
+["Which inventory cost formula is NOT permitted by IAS 2?","LIFO","FIFO","Weighted average cost","Specific identification for non-interchangeable items"],
+["IAS 16 allows which two models for subsequent measurement of property, plant and equipment?","Cost model and revaluation model","Cost model and fair value through profit or loss model","Revaluation model and replacement cost model","Historical cost model and current cost model"],
+["Under IAS 16, a revaluation increase on an asset is normally recognised in:","Other comprehensive income and accumulated in revaluation surplus","Profit or loss as income","Retained earnings directly","Share capital"],
+["Under IAS 36, the recoverable amount of an asset is the:","Higher of fair value less costs of disposal and value in use","Lower of fair value less costs of disposal and value in use","Higher of carrying amount and value in use","Average of cost and fair value"],
+["IFRS 16 requires a lessee to recognise, for most leases:","A right-of-use asset and a lease liability","Only rental expense on a straight-line basis","Only a lease liability","An operating lease commitment note only"],
+["Which are the recognition exemptions available to lessees under IFRS 16?","Short-term leases and leases of low-value assets","Leases of land and leases of buildings","Leases longer than 5 years and leases of vehicles","Leases between related parties"],
+["IAS 7 classifies cash flows into which three activities?","Operating, investing and financing","Operating, trading and financing","Revenue, capital and financing","Current, non-current and financing"],
+["Under IAS 8, a material error of a prior period is corrected by:","Restating comparative amounts retrospectively","Adjusting the current year profit or loss only","Ignoring it if the amount is in a prior year","Disclosing it only as a contingent liability"],
+["Which is an adjusting event after the reporting period under IAS 10?","Settlement of a court case confirming an obligation existing at year end","A fire destroying a factory after year end","A decline in market value of investments after year end","Announcement of a major restructuring after year end"],
+["Which set of conditions must be met to recognise a provision under IAS 37?","Present obligation from a past event, probable outflow, reliable estimate","Possible obligation, possible outflow, reliable estimate","Present obligation, remote outflow, reliable estimate","Future intention, probable outflow, board approval"],
+["A contingent liability is disclosed under IAS 37 unless:","The possibility of an outflow of resources is remote","The amount is below one million naira","The entity has insurance cover","The event occurred in the previous year"],
+["Under IAS 12, a deferred tax liability arises from:","Taxable temporary differences","Deductible temporary differences","Permanent differences","Unused tax credits only"],
+["Classification of financial assets under IFRS 9 depends on the:","Business model and contractual cash flow characteristics","Legal form of the instrument and its maturity","Credit rating of the issuer only","Entity's preference and tax position"],
+["The impairment model for financial assets under IFRS 9 is based on:","Expected credit losses","Incurred losses","Cash losses only","Market price movements"],
+["Under IAS 21, a foreign currency transaction is initially recorded at:","The spot exchange rate at the date of the transaction","The closing rate at the reporting date","The average rate for the year","The budgeted exchange rate"],
+["IFRS 18 Presentation and Disclosure in Financial Statements replaces:","IAS 1","IAS 7","IAS 8","IFRS 15"],
+["IFRS 18 introduces defined categories in the statement of profit or loss. Which set is correct?","Operating, investing and financing","Revenue, expenses and tax","Current, deferred and equity","Recurring, non-recurring and exceptional"],
+["Basic earnings per share (IAS 33) is profit attributable to ordinary equity holders divided by:","Weighted average number of ordinary shares outstanding","Total authorised ordinary shares","Number of shares at year end only","Number of preference shares"],
+["Which method does IFRS 3 require for business combinations?","Acquisition method","Pooling of interests","Proportionate consolidation","Equity method"],
+["Goodwill under IFRS 3 is the excess of consideration transferred plus non-controlling interest (and any previously held interest) over:","Fair value of identifiable net assets acquired","Book value of the acquiree's total assets","Fair value of the acquirer's net assets","Share capital of the acquiree"],
+["Which is NOT an element of control under IFRS 10?","Holding at least 50% of the entity's dividends","Power over the investee","Exposure to variable returns","Ability to use power to affect returns"],
+["Under IAS 28, significant influence is presumed when an investor holds at least:","20% of the voting power","10% of the voting power","50% of the voting power","75% of the voting power"],
+["Under IAS 38, internally generated goodwill is:","Not recognised as an asset","Recognised at fair value","Recognised and amortised over 10 years","Recognised only if audited"],
+["Under IAS 38, expenditure on the research phase of an internal project is:","Recognised as an expense when incurred","Capitalised as an intangible asset","Deferred until the product is sold","Recorded as a prepayment"],
+["Under IAS 40, investment property is property held to:","Earn rentals or for capital appreciation or both","Be used in the production of goods","Be sold in the ordinary course of business","Be used for administrative purposes"],
+["Under IFRS 5, a non-current asset held for sale is measured at:","Lower of carrying amount and fair value less costs to sell","Higher of carrying amount and fair value","Original cost","Value in use"],
+["Under IAS 20, government grants are recognised in profit or loss:","On a systematic basis over the periods the related costs are expensed","Immediately when received in cash","Only when the asset is disposed of","Directly in equity"],
+["Under IAS 19, remeasurements of a defined benefit plan are recognised in:","Other comprehensive income","Profit or loss","Share premium","Retained earnings through the statement of cash flows"],
+["Equity-settled share-based payments (IFRS 2) are measured at the fair value of the equity instruments at:","Grant date","Vesting date","Exercise date","Reporting date"],
+["IFRS 13 defines fair value as the price that would be:","Received to sell an asset or paid to transfer a liability in an orderly transaction between market participants","Paid to acquire an asset in a forced sale","Based on the entity's own cost of production","Set by the regulator"],
+["Level 1 inputs in the IFRS 13 fair value hierarchy are:","Quoted prices in active markets for identical assets or liabilities","Observable inputs other than quoted prices","Unobservable inputs","Management estimates"],
+["Which is required to be disclosed under IAS 24?","Key management personnel compensation","Salaries of all junior staff","Customers' credit limits","Competitors' pricing policy"],
+["IAS 34 deals with:","Interim financial reporting","Insurance contracts","Agriculture","Segment reporting"],
+["Under IFRS 1, the date of transition to IFRS is:","The beginning of the earliest period for which full comparative information is presented","The end of the first IFRS reporting period","The date the board approves adoption","The date of incorporation"],
+["Under IAS 23, borrowing costs directly attributable to a qualifying asset are:","Capitalised as part of the cost of that asset","Always expensed","Deducted from equity","Recognised in other comprehensive income"],
+["Under IFRS 15, revenue is recognised when the entity:","Satisfies a performance obligation by transferring control of goods or services","Receives cash from the customer","Issues an invoice","Signs the contract"],
+["Which are the fundamental qualitative characteristics in the Conceptual Framework?","Relevance and faithful representation","Comparability and timeliness","Verifiability and understandability","Materiality and prudence"]
+];
+
+const AREAS=[["ifrs","IFRS"],["ipsas","IPSAS"],["isa","ISAs"],["sds","Sustainability Disclosure Standards"],["mgt","Managerial Accounting"],["fin","Financial Management"]];
+const PER=40, LOGO="/logo.jpg";
+
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let sel="ifrs",S=null,timerId=null,cardBlob=null;
+// start screen
+function drawAreas(){const el=$("areas");el.innerHTML="";
+ AREAS.forEach(([k,n],i)=>{const c=(BANK[k]||[]).length;const b=document.createElement("button");b.className="area";b.disabled=!c;b.setAttribute("aria-pressed",String(sel===k));
+  b.innerHTML='<span class="n">'+(i+1)+'</span><span></span>';b.lastChild.textContent=n;const s=document.createElement("small");s.textContent=c?Math.min(c,PER)+" questions":"Coming soon";b.lastChild.appendChild(s);
+  b.onclick=()=>{sel=k;drawAreas()};el.appendChild(b)});
+ const ready=AREAS.filter(([k])=>(BANK[k]||[]).length);
+ if(ready.length>1){const b=document.createElement("button");b.className="area";b.style.gridColumn="1/-1";b.setAttribute("aria-pressed",String(sel==="all"));
+  b.innerHTML='<span class="n">★</span><span>All available areas<small></small></span>';b.querySelector("small").textContent=ready.length+" areas · "+ready.reduce((t,[k])=>t+Math.min(BANK[k].length,PER),0)+" questions";
+  b.onclick=()=>{sel="all";drawAreas()};el.appendChild(b)}}
+drawAreas();
+$("go").onclick=()=>{const name=$("nm").value.trim();if(name.length<3){$("serr").textContent="Please enter your full name.";return}
+ $("serr").textContent="";const keys=sel==="all"?AREAS.filter(([k])=>(BANK[k]||[]).length).map(a=>a[0]):[sel];
+ const qs=[];keys.forEach(k=>{const nm=AREAS.find(a=>a[0]===k)[1];shuf(BANK[k]).slice(0,PER).forEach(r=>{const opts=shuf(r.slice(1).map((t,i)=>({t,ok:i===0})));qs.push({k,nm,q:r[0],opts,a:null})})});
+ S={name,matric:$("mt").value.trim(),qs,i:0,left:qs.length*60,t0:qs.length*60,keys};startQuiz()};
+function startQuiz(){$("start").classList.add("hide");$("quiz").classList.remove("hide");show();tick();timerId=setInterval(tick,1000);window.scrollTo(0,0)}
+function tick(){const m=Math.floor(S.left/60),s=S.left%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("timer").classList.toggle("low",S.left<300);if(S.left<=0){finish();return}S.left--}
+function show(){const q=S.qs[S.i];$("qarea").textContent=q.nm;$("qpos").textContent="Q"+(S.i+1)+" of "+S.qs.length;$("qtext").textContent=q.q;
+ const o=$("opts");o.innerHTML="";q.opts.forEach((p,j)=>{const b=document.createElement("button");b.className="opt"+(q.a===j?" sel":"");b.innerHTML="<b>"+"ABCD"[j]+"</b><span></span>";b.lastChild.textContent=p.t;b.onclick=()=>{q.a=j;show()};o.appendChild(b)});
+ $("prev").disabled=S.i===0;$("next").disabled=S.i===S.qs.length-1;
+ const m=$("map");m.innerHTML="";S.qs.forEach((x,n)=>{const b=document.createElement("button");b.textContent=n+1;b.className=(x.a!==null?"done ":"")+(n===S.i?"cur":"");b.onclick=()=>{S.i=n;show()};m.appendChild(b)})}
+$("prev").onclick=()=>{S.i--;show()};$("next").onclick=()=>{S.i++;show()};
+$("submit").onclick=()=>{const un=S.qs.filter(x=>x.a===null).length;$("ctext").textContent=un?("You have "+un+" unanswered question"+(un>1?"s":"")+". Submit anyway?"):"Submit your answers now?";$("confirm").classList.remove("hide");$("submit").classList.add("hide")};
+$("no").onclick=()=>{$("confirm").classList.add("hide");$("submit").classList.remove("hide")};
+$("yes").onclick=finish;
+function finish(){if(!S||S.done)return;S.done=true;clearInterval(timerId);
+ const per={};S.qs.forEach(q=>{per[q.nm]=per[q.nm]||{c:0,t:0};per[q.nm].t++;if(q.a!==null&&q.opts[q.a].ok)per[q.nm].c++});
+ S.per=per;S.c=Object.values(per).reduce((t,p)=>t+p.c,0);S.t=S.qs.length;S.pct=Math.round(S.c/S.t*100);
+ $("quiz").classList.add("hide");$("result").classList.remove("hide");window.scrollTo(0,0);
+ $("rname").textContent=S.name+(S.matric?" · "+S.matric:"");$("rscore").textContent=S.c+" / "+S.t;
+ $("rline").textContent=S.pct+"% · "+grade(S.pct);
+ const b=$("bars");b.innerHTML="";Object.entries(per).forEach(([n,p])=>{const r=document.createElement("div");r.className="row";r.innerHTML='<span class="nm"></span><span class="tr"><span class="fl" style="display:block"></span></span><span class="v"></span>';r.querySelector(".nm").textContent=n;r.querySelector(".fl").style.width=Math.round(p.c/p.t*100)+"%";r.querySelector(".v").textContent=p.c+"/"+p.t;b.appendChild(r)});
+ const rv=$("review");rv.innerHTML="";S.qs.forEach((q,n)=>{const d=document.createElement("div");d.className="rev";const h=document.createElement("div");h.style.fontWeight="700";h.textContent=(n+1)+". "+q.q;d.appendChild(h);
+  q.opts.forEach((p,j)=>{const x=document.createElement("div");x.className="opt "+(p.ok?"right":(q.a===j?"wrong":""));x.style.cursor="default";x.innerHTML="<b>"+"ABCD"[j]+"</b><span></span>";x.lastChild.textContent=p.t+(p.ok?"  ✓":(q.a===j?"  ✗ (your answer)":""));d.appendChild(x)});rv.appendChild(d)});
+ saveScores();makeCard()}
+async function saveScores(){const el=$("saved");el.textContent="Saving your score…";
+ if(!sb||!user){el.textContent="Score not saved (not signed in).";return}
+ const secs=Math.max(0,S.t0-Math.max(0,S.left));let ok=true;
+ for(const k of S.keys){const nm=AREAS.find(a=>a[0]===k)[1],p=S.per[nm];if(!p)continue;
+  try{const r=await sb.from("cbt_scores").insert({user_id:user.id,name:S.name,course_code:"ACN-"+k.toUpperCase(),mode:"challenge",pct:Math.round(p.c/p.t*100),correct:p.c,total:p.t,seconds:Math.round(secs*p.t/S.t)});if(r.error)ok=false}catch(e){ok=false}}
+ el.textContent=ok?"✓ Your score has been saved for selection.":"Your score could not be saved. Download your card and post it on the group."}
+function grade(p){return p>=80?"Excellent – strong contender":p>=65?"Very good":p>=50?"Good – keep practising":"Keep studying and try again"}
+function makeCard(){const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#0d6b38");gr.addColorStop(1,"#042f18");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.strokeStyle="#f5b82e";g.lineWidth=5;rr(g,25,25,W-50,H-50,30);g.stroke();
+ const im=new Image();im.onload=()=>{
+  g.fillStyle="#f5b82e";g.beginPath();g.arc(W/2,130,85,0,7);g.fill();g.save();g.beginPath();g.arc(W/2,130,75,0,7);g.clip();g.drawImage(im,W/2-75,55,150,150);g.restore();
+  const T=(t,y,sz,col,w)=>{g.fillStyle=col;g.font=(w||"bold")+" "+sz+"px system-ui,Arial,sans-serif";g.textAlign="center";g.fillText(t,W/2,y)};
+  T("NUASA • STUDENT COMMUNITY",250,28,"#f5b82e");T("ACCOUNTANCY CHALLENGE",320,50,"#fff");T("NIGERIA 2027 • SEASON 10 • SELECTION CBT",365,26,"#f5b82e");
+  g.fillStyle="#f5b82e";g.fillRect(200,392,680,3);
+  let nm=S.name;g.font="bold 54px system-ui,Arial,sans-serif";while(g.measureText(nm).width>900)nm=nm.slice(0,-2);if(nm!==S.name)nm+="…";
+  T(nm,470,54,"#fff");if(S.matric)T(S.matric,508,26,"#cfe8d8","normal");
+  T(S.c+" / "+S.t,650,150,"#f5b82e","900");T(S.pct+"%  ·  "+grade(S.pct),705,34,"#fff");
+  const ents=Object.entries(S.per);let y=770;const bw=520;
+  ents.forEach(([n,p])=>{g.textAlign="left";g.fillStyle="#fff";g.font="bold 25px system-ui,Arial,sans-serif";let lb=n;while(g.measureText(lb).width>310)lb=lb.slice(0,-2);if(lb!==n)lb+="…";g.fillText(lb,70,y+22);
+   g.fillStyle="rgba(255,255,255,.18)";rr(g,400,y,bw,28,14);g.fill();g.fillStyle="#f5b82e";if(p.c)rr(g,400,y,Math.max(28,bw*p.c/p.t),28,14),g.fill();
+   g.textAlign="right";g.fillStyle="#fff";g.fillText(p.c+"/"+p.t,W-70,y+24);y+=Math.min(70,520/ents.length)});
+  const d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  T("Taken on "+d,1215,24,"#cfe8d8","normal");T("BROUGHT TO YOU BY NUASA E-LIBRARY",1275,30,"#f5b82e");
+  c.toBlob(b=>{cardBlob=b;$("cardimg").src=URL.createObjectURL(b)},"image/jpeg",.93)};im.src=LOGO}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const fname=()=>"NUASA-Accountancy-Challenge-"+S.name.replace(/[^A-Za-z0-9]+/g,"-")+".jpg";
+$("dl").onclick=async()=>{$("derr").textContent="";if(!cardBlob)return;
+ try{const dl=window.claude&&await claude.use("downloads");if(dl){const buf=new Uint8Array(await cardBlob.arrayBuffer());let s="";buf.forEach(v=>s+=String.fromCharCode(v));await dl.save({filename:fname(),data:cardBlob});return}}catch(e){}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(cardBlob);a.download=fname();document.body.appendChild(a);a.click();a.remove()}catch(e){$("derr").textContent="Press and hold the picture to save it."}};
+$("sh").onclick=async()=>{$("derr").textContent="";try{const f=new File([cardBlob],fname(),{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:"My NUASA Accountancy Challenge CBT score"});else $("derr").textContent="Sharing isn’t supported here. Download the picture and post it on the group."}catch(e){}};
+$("again").onclick=()=>{$("result").classList.add("hide");$("start").classList.remove("hide");$("confirm").classList.add("hide");$("submit").classList.remove("hide");S=null;drawAreas();window.scrollTo(0,0)};
+const SU="https://wcikankedtelqbojzjdm.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndjaWthbmtlZHRlbHFib2p6amRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4NzQ4ODAsImV4cCI6MjEwNzQ1MDg4MH0.lo1ZscA3uVBsggtxHW9U2YPPDhQAWYa3pATioq83wQ4";
+let sb=null,user=null,upMode=false;try{sb=supabase.createClient(SU,SK)}catch(e){}
+function uname(u){const m=(u&&u.user_metadata)||{};return String(m.full_name||"").trim()}
+function route(){if(S&&!S.done)return;$("load").classList.add("hide");$("auth").classList.toggle("hide",!!user);$("start").classList.toggle("hide",!user);
+ if(user){$("who").textContent=uname(user)||user.email;if(!$("nm").value)$("nm").value=uname(user)}}
+async function boot(){if(!sb){$("load").classList.add("hide");$("auth").classList.remove("hide");$("aerr").textContent="Cannot reach the server. Check your internet connection and reload.";return}
+ try{const g=await sb.auth.getSession();user=g.data&&g.data.session?g.data.session.user:null}catch(e){}route();
+ sb.auth.onAuthStateChange((ev,s)=>{user=s?s.user:null;route()})}
+$("asw").onclick=e=>{e.preventDefault();upMode=!upMode;$("upf").classList.toggle("hide",!upMode);$("ago").textContent=upMode?"Create account":"Sign in";$("atitle").textContent=upMode?"Create your account":"Sign in to take the quiz";$("asw").textContent=upMode?"Already registered? Sign in":"New here? Create an account";$("aerr").textContent=""};
+$("ago").onclick=async()=>{const email=$("aem").value.trim(),password=$("apw").value,er=m=>$("aerr").textContent=m;er("");
+ if(!email||password.length<6)return er("Enter your email and a password of at least 6 characters.");
+ if(upMode&&$("aname").value.trim().length<3)return er("Please enter your full name.");
+ $("ago").disabled=true;let r;try{r=upMode?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href,data:{full_name:$("aname").value.trim()}}}):await sb.auth.signInWithPassword({email,password})}catch(e){r={error:{message:"Cannot reach the server."}}}
+ $("ago").disabled=false;if(r.error){const m=String(r.error.message||"");return er(/invalid login/i.test(m)?"Wrong email or password.":/not confirmed/i.test(m)?"Confirm your email first (check your inbox), then sign in.":m)}
+ if(upMode&&!(r.data&&r.data.session))return er("Account created. Check your email to confirm it, then come back to this page and sign in.");
+ user=r.data.user;route()};
+$("so").onclick=async e=>{e.preventDefault();try{await sb.auth.signOut({scope:"local"})}catch(x){}user=null;route()};
+boot();
+</script>
+</body>
+</html>
