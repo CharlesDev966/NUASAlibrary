@@ -1,0 +1,49 @@
+/* auth + upload */
+function openAuth(mode){const up=mode==="up";
+ openModal(mh(up?"Create your account":"Welcome back",up?"Join to upload and save resources.":"Sign in to upload resources.")+`<div class="form" style="border:0;padding:18px 0 0;background:none">
+ ${up?`<label>Full name<input class="inp" id="aName" autocomplete="name"></label><label>Matric number (optional)<input class="inp" id="aMat"></label><label>Level<select class="inp" id="aLvl"><option>100</option><option>200</option><option>300</option><option>400</option></select></label>`:""}
+ <label>Email<input class="inp" id="aEmail" type="email" autocomplete="email"></label><label>Password<input class="inp" id="aPass" type="password" autocomplete="${up?"new-password":"current-password"}"></label>
+ <p class="note" id="aErr" style="color:var(--r)"></p><button class="btn p" id="aGo">${up?"Create account":"Sign in"}</button>
+ <p class="note" style="text-align:center">${up?"Already registered?":"New here?"} <a href="#" id="aSw" style="color:var(--g)">${up?"Sign in":"Create an account"}</a></p>${up?"":'<p class="note" style="text-align:center"><a href="#" id="aFg" style="color:var(--g)">Forgot password?</a></p>'}</div>`);
+ $("#aSw").onclick=e=>{e.preventDefault();openAuth(up?"in":"up")};if($("#aFg"))$("#aFg").onclick=e=>{e.preventDefault();openForgot($("#aEmail").value.trim())};
+ $("#aGo").onclick=async()=>{if(!sb)return toast("Library service is not reachable.");const email=$("#aEmail").value.trim(),password=$("#aPass").value;
+  if(!email||password.length<6)return $("#aErr").textContent="Enter your email and a password of at least 6 characters.";
+  if(up){const pm=pwMsg(password);if(pm)return $("#aErr").textContent=pm}$("#aGo").disabled=true;const res=up?await sb.auth.signUp({email,password,options:{emailRedirectTo:RD(),data:{full_name:$("#aName").value.trim(),matric_no:$("#aMat").value.trim(),level:$("#aLvl").value}}}):await sb.auth.signInWithPassword({email,password});
+  $("#aGo").disabled=false;if(res.error){const m=String(res.error.message||"");return $("#aErr").textContent=/load failed|failed to fetch|network|fetch/i.test(m)?"Cannot reach the server. Check your internet connection and try again.":/invalid login credentials/i.test(m)?"Wrong email or password. If you just reset your password, sign in with the new one.":/email not confirmed/i.test(m)?"Confirm your email first (check your inbox), then sign in.":m}if(up&&!res.data.session)return mailSent(email,"confirm");closeModal();{const u0=(res.data&&res.data.user)||{},fn=String((u0.user_metadata&&u0.user_metadata.full_name)||"").trim().split(/\s+/)[0];up?pop("ok","Account created","Welcome to NUASA Library"+(fn?", "+fn:"")+". You are signed in and ready to learn.",{confetti:1,btn:"Start learning"}):window.nuasaWelcome(fn||String(u0.email||"").split("@")[0])}}}
+/* Sign out that always works: even if the server call fails (weak network, expired token), the saved session is wiped on this device */
+function wipeSession(){try{[localStorage,sessionStorage].forEach(st=>Object.keys(st).filter(k=>/^sb-.*-auth-token/.test(k)||/^supabase\.auth\./.test(k)).forEach(k=>st.removeItem(k)))}catch(e){}}
+async function doSignOut(){
+ let clean=true;
+ try{const r=await Promise.race([sb.auth.signOut({scope:"local"}),new Promise(res=>setTimeout(()=>res({error:{message:"timeout"}}),4000))]);if(r&&r.error)clean=false}catch(e){clean=false}
+ try{const g=await sb.auth.getSession();if(g&&g.data&&g.data.session)clean=false}catch(e){}
+ wipeSession();
+ try{await onUser(null)}catch(e){}
+ try{if($("#erp").classList.contains("show"))erpClose()}catch(e){}
+ pop("out","Signed out","You have been signed out safely. See you soon.",{ms:2600,btn:"Done"});
+ /* the client still held a session in memory: reload so it cannot write it back */
+ if(!clean)setTimeout(()=>location.reload(),1800)}
+$("#authBtn").onclick=async()=>{if(S.user){await doSignOut()}else openAuth("in")};
+async function onUser(u){S.user=u;S.profile=null;S.fullAccess=false;if(u&&sb){try{const {data}=await sb.from("profiles").select("*").eq("id",u.id).maybeSingle();S.profile=data}catch(e){}try{const r=await sb.rpc("has_full_access");S.fullAccess=r.data===true}catch(e){}}S.enr=[];if(u&&sb){try{const r=await sb.from("enrollments").select("course_code,expires_at").eq("user_id",u.id);S.enr=r.data||[]}catch(e){}}document.dispatchEvent(new Event("nuasa-access"));$("#authBtn").textContent=u?"Sign out":"Sign in";menuAcct();$("#admBtn").style.display=isAdmin()?"":"none";$("#dAdm").style.display=isAdmin()?"":"none";if(isAdmin())await loadPending();else closeAdmin();rop();rpx()}
+function openUpload(){if(!sb)return toast("Library service is not reachable.");if(!S.user){toast("Sign in to upload a resource.");return openAuth("in")}
+ openModal(mh("Upload a resource",isAdmin()?"Admin uploads are published straight away.":"NUASA executives review uploads before they go live.")+`<div class="form" style="border:0;padding:18px 0 0;background:none">
+ <div class="seg segw"><button type="button" class="on" data-src="file">Upload a file</button><button type="button" data-src="link">Paste a link</button></div>
+ <div id="uPane"><label class="upz" id="uDrop" for="uFile"><span class="upi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span><span>Drop a file here, or <u>browse</u></span><span class="note">PDF, Word, PowerPoint, Excel or images, up to ${MAX_MB} MB.</span></label>
+ <div class="upchip" id="uChip" hidden><em id="uCx">PDF</em><div><b id="uCn"></b><span class="note" id="uCs"></span></div><button type="button" id="uCr" aria-label="Remove file">✕</button></div></div>
+ <input class="inp sro" id="uFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg"><input class="inp" id="uLink" type="url" placeholder="https://drive.google.com/..." style="display:none">
+ <label>Title<input class="inp" id="uTitle" placeholder="e.g. Cost Accounting I past question"></label>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label>Level<select class="inp" id="uLvl">${[100,200,300,400].map(l=>`<option ${l===lvl?"selected":""}>${l}</option>`).join("")}<option value="0" ${lvl===0?"selected":""}>General / All</option></select></label><label>Session<select class="inp" id="uSes">${sessions().map(s=>`<option>${s}</option>`).join("")}</select></label></div>
+ <label>Course<select class="inp" id="uCrs"></select></label>
+ <div><div class="note" style="margin-bottom:8px;font-weight:600;color:var(--fg);font-size:13px">Type</div><input type="hidden" id="uType" value="${Object.keys(TY)[0]}"><div class="chips">${Object.entries(TY).map(([k,v],i)=>`<button type="button" class="chip ${i?"":"on"}" data-ty="${k}">${v}</button>`).join("")}</div></div>
+ <p class="note" id="uErr" style="color:var(--r)"></p><button class="btn p" id="uGo" style="height:50px">Submit</button></div>`);
+ const fcs=()=>$("#uCrs").innerHTML=$("#uLvl").value==="0"?'<option value="">General / All (no specific course)</option>':C.filter(c=>c[2]==$("#uLvl").value).map(c=>`<option value="${esc(c[4])}">${esc(c[0])} · ${esc(c[1])}</option>`).join("");fcs();$("#uLvl").onchange=fcs;
+ $$("#md [data-ty]").forEach(b=>b.onclick=()=>{$("#uType").value=b.dataset.ty;$$("#md [data-ty]").forEach(x=>x.classList.toggle("on",x===b))});
+ {const uf=$("#uFile"),dz=$("#uDrop"),ch=$("#uChip"),sz=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB",show=()=>{const f=uf.files[0];dz.hidden=!!f;ch.hidden=!f;if(f){$("#uCn").textContent=f.name;$("#uCs").textContent=sz(f.size);$("#uCx").textContent=(f.name.split(".").pop()||"file").slice(0,4).toUpperCase();const t=$("#uTitle");if(!t.value)t.value=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ")}};
+  uf.onchange=show;$("#uCr").onclick=()=>{uf.value="";show()};["dragenter","dragover"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add("over")}));["dragleave","drop"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove("over")}));dz.addEventListener("drop",e=>{if(e.dataTransfer.files[0]){uf.files=e.dataTransfer.files;show()}})}
+ let src="file";$$("#md [data-src]").forEach(b=>b.onclick=()=>{src=b.dataset.src;$$("#md [data-src]").forEach(x=>x.classList.toggle("on",x===b));$("#uPane").style.display=src==="file"?"":"none";$("#uLink").style.display=src==="link"?"":"none"});
+ $("#uGo").onclick=async()=>{const er=m=>$("#uErr").textContent=m,title=$("#uTitle").value.trim(),f=$("#uFile").files[0],link=$("#uLink").value.trim();er("");
+  if(!title)return er("Give your resource a title.");if($("#uLvl").value!=="0"&&!$("#uCrs").value)return er("Pick a course.");if(src==="file"&&!f)return er("Choose a file to upload.");
+  if(src==="file"&&f.size>MAX_MB*1048576)return er(`That file is over ${MAX_MB} MB.`);if(src==="link"&&!/^https?:\/\//i.test(link))return er("Paste a full link starting with https://");
+  const b=$("#uGo");b.disabled=true;b.textContent="Uploading...";const row={course_id:$("#uCrs").value||null,title,type:$("#uType").value,session:$("#uSes").value,uploaded_by:S.user.id,status:isAdmin()?"approved":"pending"};
+  if(src==="file"){const path=`${S.user.id}/${Date.now()}-${f.name.replace(/[^\w.\-]+/g,"_")}`,up=await upFile(path,f,p=>{b.textContent="Uploading "+p+"%";b.style.setProperty("--p",p+"%")});if(up.error){b.disabled=false;b.textContent="Submit";b.style.removeProperty("--p");return er(up.error.message)}row.file_path=path;row.file_size=f.size;b.textContent="Preparing preview...";const tp=await mkThumb(path,f,ext({file_path:f.name}));if(tp)row.thumb_path=tp}else row.external_url=link;
+  const ins=await insRes(row);if(ins.error){b.disabled=false;b.textContent="Submit";return er(ins.error.message)}
+  closeModal();toast(isAdmin()?"Published to the library.":"Thanks! Your upload will appear once it's approved.");if(isAdmin())load()}}
