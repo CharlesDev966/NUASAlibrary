@@ -5,85 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Accountancy Challenge CBT – NUASA E-Library</title>
 <meta name="claude:search" content="A computer-based test (CBT) quiz for NUASA students preparing for Accountancy Challenge Nigeria 2027, Season 10. Students pick an area such as IFRS or Financial Management, answer timed multiple-choice questions, see their score and download a green result card to post on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{--bg:#06361c;--bg2:#0d6b38;--card:#0f4a2a;--ink:#fff;--mute:#cfe8d8;--gold:#f5b82e;--ok:#3ddc84;--bad:#ff6b6b;--line:rgba(255,255,255,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--g:#34ba34;--g2:#146e2d;--gold:#f4bc3c;--ink:#1f1f1f;--mute:#555;--line:#d3ead8;--ok:#1f9d4d;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 60%);background-attachment:fixed;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;line-height:1.45}
-.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
-header{text-align:center;padding:8px 0 14px}
-header img{width:92px;height:92px;border-radius:50%;border:4px solid var(--gold);background:#fff}
-h1{font-size:1.5rem;margin:10px 0 2px;letter-spacing:.3px}
-.sub{color:var(--gold);font-weight:700;font-size:.95rem}
-.tag{color:var(--mute);font-size:.85rem;margin-top:4px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
-label{display:block;font-weight:700;margin:10px 0 6px}
-input[type=text]{width:100%;padding:13px;border-radius:12px;border:2px solid var(--line);background:#06361c;color:#fff;font-size:1rem}
-input:focus{outline:none;border-color:var(--gold)}
-.areas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+body{margin:0;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45;min-height:100vh;
+background:radial-gradient(520px 420px at 95% 8%,rgba(120,214,130,.38),transparent 70%),radial-gradient(520px 420px at 0% 48%,rgba(120,214,130,.32),transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 2px,transparent 2px 46px),repeating-linear-gradient(-45deg,rgba(255,255,255,.4) 0 2px,transparent 2px 46px),linear-gradient(180deg,#dff0f6,#d3efd7 70%);background-attachment:fixed}
+.wrap{max-width:780px;margin:0 auto;padding:14px 16px 40px;position:relative}
+.hero{position:relative;padding:6px 0 8px}
+.top{display:flex;align-items:center;gap:14px}
+.top img{width:74px;height:74px;border-radius:50%;border:4px solid #fff;box-shadow:0 8px 20px rgba(20,110,45,.25);background:#fff}
+.brand b{display:block;font-size:2.4rem;font-weight:800;color:var(--g);line-height:1}
+.brand span{font-size:1.5rem;font-weight:800;color:#111;letter-spacing:.5px}
+.pq{margin-left:auto;text-align:right;font-weight:500;color:var(--mute);border-right:3px solid #b8c6c6;padding-right:10px;line-height:1.25}
+h1{margin:18px 0 4px;font-size:clamp(2.8rem,10.5vw,5.2rem);line-height:.95;font-weight:800;letter-spacing:-.03em;position:relative}
+h1 .g{display:block;color:var(--g)}h1 .d{display:inline-block;color:#444}
+h1 i{display:inline-block;font-size:.34em;font-weight:500;color:#444;transform:rotate(-6deg);margin-left:.5em;letter-spacing:0}
+.tl{color:var(--mute);margin:6px 0 0;font-size:1rem}
+.sp{position:absolute;width:26px;height:26px;color:var(--g)}
+.sp.s1{right:4%;top:-2px}.sp.s2{left:-6px;top:120px;color:var(--gold)}.sp.s3{right:2%;top:150px;color:var(--gold);width:20px;height:20px}
+.card{background:#fff;border-radius:26px;padding:20px;margin:16px 0;box-shadow:0 14px 34px rgba(25,100,45,.16);position:relative}
+.card h2{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.six{display:flex;align-items:center;gap:16px;overflow:hidden}
+.six .big{padding-top:22px;font-size:9.5rem;font-weight:900;line-height:.82;background:linear-gradient(180deg,#46cf46,#146e2d);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:-4px}
+.six .only{position:absolute;left:22px;top:12px;font-weight:800;color:#444;font-size:1.05rem;letter-spacing:.1em}
+.six .tx b{display:block;font-size:2rem;font-weight:800;line-height:1.05}
+.six .tx span{display:block;color:var(--mute);font-weight:500}
+.pill{display:inline-block;background:var(--gold);color:#3a2a05;font-weight:800;border-radius:99px;padding:7px 16px;margin-top:10px;font-size:.9rem}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:340px){.info{grid-template-columns:1fr}}
+.info .card{margin:0;display:flex;align-items:center;gap:12px}
+.info small{display:block;color:var(--mute);font-weight:500}
+.info b{font-size:1.5rem;font-weight:800;color:var(--g);line-height:1.1}
+.info .dt b{color:#1f1f1f;font-size:1.25rem}
+.trophy{width:58px;flex:none}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=password]{width:100%;padding:14px;border-radius:14px;border:2px solid var(--line);background:#f7fcf8;color:var(--ink);font:inherit;font-size:1rem}
+input:focus{outline:none;border-color:var(--g);background:#fff}
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
 @media(max-width:480px){.areas{grid-template-columns:1fr}}
-.area{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;border:2px solid var(--line);background:#0c5a31;cursor:pointer;text-align:left;color:#fff;font:inherit}
-.area[aria-pressed=true]{border-color:var(--gold);background:#12803f}
-.area[disabled]{opacity:.45;cursor:not-allowed}
-.area .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#06361c;font-weight:800;display:grid;place-items:center}
-.area small{display:block;color:var(--mute)}
-.btn{display:inline-block;border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer;background:var(--gold);color:#06361c;margin:6px 6px 0 0}
-.btn.alt{background:transparent;color:#fff;border:2px solid var(--line)}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
-.btn.full{width:100%;margin-right:0}
-.err{color:#ffd0d0;font-weight:700;min-height:1.2em;margin-top:8px}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold);font-size:1.15rem}
-.timer.low{color:var(--bad)}
-.tagarea{font-size:.8rem;background:var(--gold);color:#06361c;padding:3px 10px;border-radius:99px;font-weight:800}
-.q{font-size:1.1rem;font-weight:700;margin:6px 0 14px}
-.opt{display:flex;gap:10px;width:100%;text-align:left;padding:13px;margin:8px 0;border-radius:14px;border:2px solid var(--line);background:#0c5a31;color:#fff;font:inherit;cursor:pointer}
-.opt b{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
-.opt.sel{border-color:var(--gold);background:#12803f}
-.opt.sel b{background:var(--gold);color:#06361c}
-.opt.right{border-color:var(--ok);background:#145c35}
-.opt.wrong{border-color:var(--bad);background:#5c1f1f}
-.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px}
-.grid button{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#0c5a31;color:#fff;font-size:.75rem;cursor:pointer;padding:0}
-.grid button.done{background:#12803f;border-color:var(--gold)}
-.grid button.cur{outline:2px solid var(--gold)}
-.big{font-size:3.4rem;font-weight:900;color:var(--gold);line-height:1}
-.row{display:flex;align-items:center;gap:10px;margin:8px 0}
-.row .nm{flex:0 0 120px;font-size:.85rem}
-.row .tr{flex:1;height:14px;background:rgba(255,255,255,.15);border-radius:9px;overflow:hidden}
-.row .fl{height:100%;background:var(--gold)}
-.row .v{flex:0 0 58px;text-align:right;font-weight:800;font-size:.9rem}
-#cardimg{width:100%;border-radius:14px;border:3px solid var(--gold);display:block;margin:10px 0}
-.hide{display:none}
-.rev{border-top:1px solid var(--line);padding:12px 0}
+.area{display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;border:2px solid transparent;background:#fff;box-shadow:0 8px 20px rgba(25,100,45,.15);cursor:pointer;text-align:left;color:var(--ink);font:inherit;font-weight:800;position:relative;transition:transform .15s}
+.areas .area:nth-child(odd){transform:rotate(-1deg)}.areas .area:nth-child(even){transform:rotate(1deg)}
+.area:hover{transform:translateY(-2px) rotate(0)}
+.area[aria-pressed=true]{border-color:var(--g);background:#effaf0}
+.area[aria-pressed=true]::after{content:"✓";position:absolute;right:10px;top:8px;background:var(--g);color:#fff;width:22px;height:22px;border-radius:50%;font-size:.8rem;display:grid;place-items:center}
+.area[disabled]{opacity:.5;cursor:not-allowed}
+.area .n{flex:none;width:36px;height:36px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center;background:var(--g)}
+.areas .area:nth-child(2) .n{background:#188c5c}.areas .area:nth-child(3) .n{background:#3caac8}.areas .area:nth-child(4) .n{background:#f0aa28}.areas .area:nth-child(5) .n{background:#1e7846}.areas .area:nth-child(6) .n{background:#78be3c}.areas .area:nth-child(7) .n{background:#111}
+.area small{display:block;color:var(--mute);font-weight:500;font-size:.8rem}
+.btn{display:inline-block;border:0;border-radius:16px;padding:15px 22px;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#46cf46,#2aa62a);color:#fff;margin:6px 8px 0 0;box-shadow:0 10px 20px rgba(42,166,42,.35)}
+.btn.alt{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 2px var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.full{width:100%;margin-right:0;font-size:1.1rem}
+.err{color:var(--bad);font-weight:700;min-height:1.2em;margin-top:8px}
 .note{color:var(--mute);font-size:.85rem}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:12px;align-items:center;font-weight:700;margin:10px 0}
+.checks li::before{content:"✓";flex:none;width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:800}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 0 12px;background:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 10px 24px rgba(25,100,45,.18)}
+.bar .r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:#fff;background:var(--g);padding:6px 14px;border-radius:99px}
+.timer.low{background:var(--bad)}
+.tagarea{font-size:.8rem;background:var(--gold);color:#3a2a05;padding:5px 12px;border-radius:99px;font-weight:800}
+.prog{height:8px;background:#dcefe0;border-radius:9px;margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#46cf46,#2aa62a);border-radius:9px;transition:width .3s}
+.q{font-size:1.2rem;font-weight:800;margin:6px 0 14px;line-height:1.35}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;margin:10px 0;border-radius:18px;border:2px solid var(--line);background:#fff;box-shadow:0 6px 14px rgba(25,100,45,.1);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.opt b{flex:none;width:34px;height:34px;border-radius:50%;background:#e4f4e7;color:var(--g2);display:grid;place-items:center;font-weight:800}
+.opt.sel{border-color:var(--g);background:#effaf0}
+.opt.sel b{background:var(--g);color:#fff}
+.opt.right{border-color:var(--ok);background:#e3f7e8}.opt.right b{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#fdeaea}.opt.wrong b{background:var(--bad);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+.grid button{aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:.75rem;font-weight:700;cursor:pointer;padding:0}
+.grid button.done{background:var(--g);border-color:var(--g);color:#fff}
+.grid button.cur{outline:3px solid var(--gold)}
+.big{font-size:4.6rem;font-weight:900;color:var(--g);line-height:1}
+.resh{text-align:center;overflow:hidden}
+.resh .trophy{width:84px;margin:0 auto 4px;display:block}
+.row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.row .nm{flex:0 0 130px;font-size:.85rem;font-weight:700}
+.row .tr{flex:1;height:14px;background:#dcefe0;border-radius:9px;overflow:hidden}
+.row .fl{height:100%;background:linear-gradient(90deg,#46cf46,#2aa62a)}
+.row .v{flex:0 0 58px;text-align:right;font-weight:800;font-size:.9rem}
+#cardimg{width:100%;border-radius:18px;box-shadow:0 12px 28px rgba(25,100,45,.25);display:block;margin:12px 0}
+.hide{display:none}.inq h1,.inq .tl,.inq .sp{display:none}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.foot{margin-top:26px;background:#fff;border-radius:26px;padding:14px;text-align:center;box-shadow:0 10px 26px rgba(25,100,45,.14);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--mute);font-weight:500}
+.foot img{width:34px;height:34px;border-radius:50%}.foot b{color:var(--g);font-size:1.15rem;font-weight:800}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sp" viewBox="0 0 40 40"><path d="M20 3v34M5 11l30 18M35 11L5 29" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/></symbol></svg>
 <div class="wrap">
-<header>
-<img src="/logo.jpg" alt="NUASA UNIUYO logo">
-<h1>Accountancy Challenge CBT</h1>
-<div class="sub">Nigeria 2027 · Season 10 Selection Quiz</div>
-<div class="tag">Brought to you by NUASA E-Library</div>
+<header class="hero">
+<svg class="sp s1"><use href="#sp"/></svg><svg class="sp s2"><use href="#sp"/></svg><svg class="sp s3"><use href="#sp"/></svg>
+<div class="top"><img src="/logo.jpg" alt="NUASA UNIUYO logo"><div class="brand"><b>NUASA</b><span>CBT QUIZ</span></div><div class="pq">Prepare.<br>Qualify.</div></div>
+<h1><span class="g">Accountancy</span><span class="d">Challenge</span><i>Season 10</i></h1>
+<p class="tl">Selection CBT for Nigeria 2027 — prove you belong on the team.</p>
 </header>
 
-<section id="load"><div class="card" style="text-align:center">Checking your login…</div></section>
+<section id="load"><div class="card" style="text-align:center;font-weight:700">Checking your login…</div></section>
+
 <section id="auth" class="hide"><div class="card">
-<b id="atitle" style="font-size:1.1rem">Sign in to take the quiz</b>
+<h2 id="atitle">Sign in to take the quiz</h2>
 <p class="note" id="asub">Use your NUASA E-Library account. New here? Create one in a minute.</p>
 <div id="upf" class="hide"><label for="aname">Full name</label><input id="aname" type="text" maxlength="40" autocomplete="name"></div>
 <label for="aem">Email</label><input id="aem" type="text" inputmode="email" autocomplete="email">
-<label for="apw">Password</label><input id="apw" type="password" autocomplete="current-password" style="width:100%;padding:13px;border-radius:12px;border:2px solid var(--line);background:#06361c;color:#fff;font-size:1rem">
+<label for="apw">Password</label><input id="apw" type="password" autocomplete="current-password">
 <div class="err" id="aerr"></div>
 <button class="btn full" id="ago">Sign in</button>
-<p class="note" style="text-align:center"><a href="#" id="asw" style="color:var(--gold)">New here? Create an account</a><br>Forgot your password? Reset it on <a href="/" style="color:var(--gold)">NUASA E-Library</a>.</p>
+<p class="note" style="text-align:center"><a href="#" id="asw" style="color:var(--g2);font-weight:700">New here? Create an account</a><br>Forgot your password? Reset it on <a href="/" style="color:var(--g2);font-weight:700">NUASA E-Library</a>.</p>
 </div></section>
+
 <section id="start" class="hide">
-<p class="note" style="text-align:right;margin:0"><span id="who"></span> · <a href="#" id="so" style="color:var(--gold)">Sign out</a></p>
+<p class="note" style="text-align:right;margin:0"><span id="who"></span> · <a href="#" id="so" style="color:var(--g2);font-weight:700">Sign out</a></p>
+<div class="card six"><span class="only">ONLY</span><div class="big">6</div><div class="tx"><b>students</b><span>one per area</span><span>will represent NUASA</span><span class="pill">Limited seats</span></div></div>
+<div class="info">
+<div class="card"><svg class="trophy" viewBox="0 0 100 120" aria-hidden="true"><path d="M18 20c-14 0-14 30 8 36M82 20c14 0 14 30-8 36" fill="none" stroke="#f4bc3c" stroke-width="7" stroke-linecap="round"/><path d="M22 6h56v30c0 18-12 30-28 30S22 54 22 36z" fill="#f4bc3c"/><path d="M30 12h8v38c-5-4-8-10-8-16z" fill="#ffe08a"/><path d="M50 22l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff"/><rect x="44" y="64" width="12" height="26" fill="#e0a01e"/><rect x="26" y="88" width="48" height="14" rx="5" fill="#34963c"/><rect x="34" y="102" width="32" height="10" rx="4" fill="#1e6e2d"/></svg><div><small>Prize pool</small><b>₦1,440,000</b></div></div>
+<div class="card dt"><div><small>Competition on Zoom</small><b>Jan 11–31, 2027</b></div></div>
+</div>
 <div class="card">
-<p style="margin-top:0">Take this CBT to prepare for the national competition. Only <b>6 students</b> will be selected, one per area. You will see your score immediately and can download a result card to post on the NUASA WhatsApp group.</p>
+<h2>Your details</h2>
 <label for="nm">Full name</label>
 <input id="nm" type="text" maxlength="40" placeholder="e.g. Aniekan Udoh" autocomplete="name">
 <label for="mt">Matric number (optional)</label>
@@ -91,34 +136,36 @@ input:focus{outline:none;border-color:var(--gold)}
 <label>Choose your area</label>
 <div class="areas" id="areas"></div>
 <div class="err" id="serr"></div>
-<button class="btn full" id="go">Start quiz</button>
-<p class="note">Each question is worth 1 mark. Time allowed is 1 minute per question. Questions and options are shuffled for every student.</p>
+<button class="btn full" id="go">Start quiz →</button>
 </div>
+<div class="card"><ul class="checks"><li>See your score instantly</li><li>Download your result card &amp; post it on the NUASA group</li><li>Top scorers qualify for the national competition</li></ul>
+<p class="note" style="margin-bottom:0">1 mark per question · 1 minute per question · questions and options are shuffled for every student.</p></div>
 </section>
 
 <section id="quiz" class="hide">
-<div class="bar"><span class="tagarea" id="qarea"></span><span id="qpos" class="note"></span><span class="timer" id="timer"></span></div>
+<div class="bar"><div class="r"><span class="tagarea" id="qarea"></span><span id="qpos" class="note" style="font-weight:700"></span><span class="timer" id="timer"></span></div><div class="prog"><i id="pfill"></i></div></div>
 <div class="card"><div class="q" id="qtext"></div><div id="opts"></div>
 <div><button class="btn alt" id="prev">← Previous</button><button class="btn" id="next">Next →</button></div></div>
-<div class="card"><b>Question map</b><div class="grid" id="map"></div>
-<button class="btn full" id="submit" style="margin-top:14px">Submit quiz</button>
-<div id="confirm" class="hide"><p id="ctext" style="font-weight:700"></p><button class="btn" id="yes">Yes, submit</button><button class="btn alt" id="no">Keep going</button></div></div>
+<div class="card"><h2>Question map</h2><div class="grid" id="map"></div>
+<button class="btn full" id="submit" style="margin-top:16px">Submit quiz</button>
+<div id="confirm" class="hide"><p id="ctext" style="font-weight:800"></p><button class="btn" id="yes">Yes, submit</button><button class="btn alt" id="no">Keep going</button></div></div>
 </section>
 
 <section id="result" class="hide">
-<div class="card" style="text-align:center">
-<div class="note" id="rname"></div>
+<div class="card resh"><svg class="sp s1"><use href="#sp"/></svg><svg class="sp s2"><use href="#sp"/></svg><svg class="trophy" viewBox="0 0 100 120" aria-hidden="true"><path d="M18 20c-14 0-14 30 8 36M82 20c14 0 14 30-8 36" fill="none" stroke="#f4bc3c" stroke-width="7" stroke-linecap="round"/><path d="M22 6h56v30c0 18-12 30-28 30S22 54 22 36z" fill="#f4bc3c"/><path d="M30 12h8v38c-5-4-8-10-8-16z" fill="#ffe08a"/><path d="M50 22l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff"/><rect x="44" y="64" width="12" height="26" fill="#e0a01e"/><rect x="26" y="88" width="48" height="14" rx="5" fill="#34963c"/><rect x="34" y="102" width="32" height="10" rx="4" fill="#1e6e2d"/></svg>
+<div class="note" id="rname" style="font-weight:700"></div>
 <div class="big" id="rscore"></div>
-<div id="rline" style="font-weight:800;margin-top:6px"></div>
-<div id="bars" style="text-align:left;margin-top:14px"></div><p class="note" id="saved" style="margin-bottom:0"></p></div>
-<div class="card"><b>Your result card</b>
+<div id="rline" class="pill" style="margin-top:12px"></div>
+<div id="bars" style="text-align:left;margin-top:16px"></div><p class="note" id="saved" style="margin-bottom:0"></p></div>
+<div class="card"><h2>Your result card</h2>
 <img id="cardimg" alt="Your NUASA result card">
 <button class="btn" id="dl">Download JPG</button><button class="btn alt" id="sh">Share to WhatsApp</button>
 <div class="err" id="derr"></div>
 <p class="note">Post the downloaded picture on the NUASA WhatsApp group. Selection is based on the top scorers in each area.</p></div>
-<div class="card"><b>Review your answers</b><div id="review"></div></div>
+<div class="card"><h2>Review your answers</h2><div id="review"></div></div>
 <button class="btn full" id="again">Take another area</button>
 </section>
+<div class="foot">Brought to you by <img src="/logo.jpg" alt=""><b>NUASA E-Library</b></div>
 </div>
 <script>
 const BANK={};
@@ -186,11 +233,11 @@ $("go").onclick=()=>{const name=$("nm").value.trim();if(name.length<3){$("serr")
  $("serr").textContent="";const keys=sel==="all"?AREAS.filter(([k])=>(BANK[k]||[]).length).map(a=>a[0]):[sel];
  const qs=[];keys.forEach(k=>{const nm=AREAS.find(a=>a[0]===k)[1];shuf(BANK[k]).slice(0,PER).forEach(r=>{const opts=shuf(r.slice(1).map((t,i)=>({t,ok:i===0})));qs.push({k,nm,q:r[0],opts,a:null})})});
  S={name,matric:$("mt").value.trim(),qs,i:0,left:qs.length*60,t0:qs.length*60,keys};startQuiz()};
-function startQuiz(){$("start").classList.add("hide");$("quiz").classList.remove("hide");show();tick();timerId=setInterval(tick,1000);window.scrollTo(0,0)}
+function startQuiz(){document.body.classList.add("inq");$("start").classList.add("hide");$("quiz").classList.remove("hide");show();tick();timerId=setInterval(tick,1000);window.scrollTo(0,0)}
 function tick(){const m=Math.floor(S.left/60),s=S.left%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("timer").classList.toggle("low",S.left<300);if(S.left<=0){finish();return}S.left--}
 function show(){const q=S.qs[S.i];$("qarea").textContent=q.nm;$("qpos").textContent="Q"+(S.i+1)+" of "+S.qs.length;$("qtext").textContent=q.q;
  const o=$("opts");o.innerHTML="";q.opts.forEach((p,j)=>{const b=document.createElement("button");b.className="opt"+(q.a===j?" sel":"");b.innerHTML="<b>"+"ABCD"[j]+"</b><span></span>";b.lastChild.textContent=p.t;b.onclick=()=>{q.a=j;show()};o.appendChild(b)});
- $("prev").disabled=S.i===0;$("next").disabled=S.i===S.qs.length-1;
+ $("pfill").style.width=Math.round(S.qs.filter(x=>x.a!==null).length/S.qs.length*100)+"%";$("prev").disabled=S.i===0;$("next").disabled=S.i===S.qs.length-1;
  const m=$("map");m.innerHTML="";S.qs.forEach((x,n)=>{const b=document.createElement("button");b.textContent=n+1;b.className=(x.a!==null?"done ":"")+(n===S.i?"cur":"");b.onclick=()=>{S.i=n;show()};m.appendChild(b)})}
 $("prev").onclick=()=>{S.i--;show()};$("next").onclick=()=>{S.i++;show()};
 $("submit").onclick=()=>{const un=S.qs.filter(x=>x.a===null).length;$("ctext").textContent=un?("You have "+un+" unanswered question"+(un>1?"s":"")+". Submit anyway?"):"Submit your answers now?";$("confirm").classList.remove("hide");$("submit").classList.add("hide")};
@@ -214,22 +261,33 @@ async function saveScores(){const el=$("saved");el.textContent="Saving your scor
  el.textContent=ok?"✓ Your score has been saved for selection.":"Your score could not be saved. Download your card and post it on the group."}
 function grade(p){return p>=80?"Excellent – strong contender":p>=65?"Very good":p>=50?"Good – keep practising":"Keep studying and try again"}
 function makeCard(){const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
- const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#0d6b38");gr.addColorStop(1,"#042f18");g.fillStyle=gr;g.fillRect(0,0,W,H);
- g.strokeStyle="#f5b82e";g.lineWidth=5;rr(g,25,25,W-50,H-50,30);g.stroke();
+ const FN="Inter,system-ui,Arial,sans-serif",G="#34ba34",DK="#444",GOLD="#f4bc3c";
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#dff0f6");gr.addColorStop(1,"#cdeed3");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=2;for(let k=-20;k<30;k++){g.beginPath();g.moveTo(k*60,0);g.lineTo(k*60+H,H);g.stroke();g.beginPath();g.moveTo(k*60,0);g.lineTo(k*60-H,H);g.stroke()}
+ g.fillStyle="rgba(120,214,130,.35)";[[950,260,260],[90,900,230]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()});
+ const sp=(x,y,r,col)=>{g.strokeStyle=col;g.lineWidth=7;g.lineCap="round";[90,150,210].forEach(a=>{const t=a*Math.PI/180;g.beginPath();g.moveTo(x-r*Math.cos(t),y-r*Math.sin(t));g.lineTo(x+r*Math.cos(t),y+r*Math.sin(t));g.stroke()})};
+ sp(70,220,18,G);sp(1010,170,22,GOLD);sp(1020,760,16,G);sp(60,1010,18,GOLD);
+ const card=(x,y,w,h,r,fill)=>{g.save();g.shadowColor="rgba(25,100,45,.25)";g.shadowBlur=30;g.shadowOffsetY=10;g.fillStyle=fill||"#fff";rr(g,x,y,w,h,r);g.fill();g.restore()};
  const im=new Image();im.onload=()=>{
-  g.fillStyle="#f5b82e";g.beginPath();g.arc(W/2,130,85,0,7);g.fill();g.save();g.beginPath();g.arc(W/2,130,75,0,7);g.clip();g.drawImage(im,W/2-75,55,150,150);g.restore();
-  const T=(t,y,sz,col,w)=>{g.fillStyle=col;g.font=(w||"bold")+" "+sz+"px system-ui,Arial,sans-serif";g.textAlign="center";g.fillText(t,W/2,y)};
-  T("NUASA • STUDENT COMMUNITY",250,28,"#f5b82e");T("ACCOUNTANCY CHALLENGE",320,50,"#fff");T("NIGERIA 2027 • SEASON 10 • SELECTION CBT",365,26,"#f5b82e");
-  g.fillStyle="#f5b82e";g.fillRect(200,392,680,3);
-  let nm=S.name;g.font="bold 54px system-ui,Arial,sans-serif";while(g.measureText(nm).width>900)nm=nm.slice(0,-2);if(nm!==S.name)nm+="…";
-  T(nm,470,54,"#fff");if(S.matric)T(S.matric,508,26,"#cfe8d8","normal");
-  T(S.c+" / "+S.t,650,150,"#f5b82e","900");T(S.pct+"%  ·  "+grade(S.pct),705,34,"#fff");
-  const ents=Object.entries(S.per);let y=770;const bw=520;
-  ents.forEach(([n,p])=>{g.textAlign="left";g.fillStyle="#fff";g.font="bold 25px system-ui,Arial,sans-serif";let lb=n;while(g.measureText(lb).width>310)lb=lb.slice(0,-2);if(lb!==n)lb+="…";g.fillText(lb,70,y+22);
-   g.fillStyle="rgba(255,255,255,.18)";rr(g,400,y,bw,28,14);g.fill();g.fillStyle="#f5b82e";if(p.c)rr(g,400,y,Math.max(28,bw*p.c/p.t),28,14),g.fill();
-   g.textAlign="right";g.fillStyle="#fff";g.fillText(p.c+"/"+p.t,W-70,y+24);y+=Math.min(70,520/ents.length)});
+  g.fillStyle="#fff";g.beginPath();g.arc(120,110,66,0,7);g.fill();g.save();g.beginPath();g.arc(120,110,60,0,7);g.clip();g.drawImage(im,60,50,120,120);g.restore();
+  const T=(t,x,y,sz,col,w,al)=>{g.fillStyle=col;g.font=(w||"800")+" "+sz+"px "+FN;g.textAlign=al||"center";g.fillText(t,x,y)};
+  T("NUASA",210,108,72,G,"800","left");T("CBT QUIZ",212,168,44,"#1a1a1a","800","left");
+  T("Prepare.",W-70,100,28,DK,"500","right");T("Qualify.",W-70,138,28,DK,"500","right");
+  T("Accountancy",W/2,300,124,G);T("Challenge",W/2,410,124,DK);T("Nigeria 2027 · Season 10 · Selection CBT",W/2,470,30,DK,"500");
+  card(80,520,W-160,330,40);
+  let nm=S.name;g.font="800 54px "+FN;while(g.measureText(nm).width>W-260)nm=nm.slice(0,-2);if(nm!==S.name)nm+="…";
+  T(nm,W/2,590,54,"#1a1a1a");if(S.matric)T(S.matric,W/2,628,26,DK,"500");
+  T(S.c+" / "+S.t,W/2,760,150,G,"900");
+  g.fillStyle=GOLD;rr(g,W/2-250,785,500,54,27);g.fill();T(S.pct+"%  ·  "+grade(S.pct),W/2,822,26,"#3a2a05","800");
+  const ents=Object.entries(S.per);const rh=Math.min(74,370/ents.length);card(80,880,W-160,ents.length*rh+40,36);
+  ents.forEach(([n,p],i)=>{const y=900+i*rh+10;g.textAlign="left";g.fillStyle="#1a1a1a";g.font="700 25px "+FN;let lb=n;while(g.measureText(lb).width>300)lb=lb.slice(0,-2);if(lb!==n)lb+="…";g.fillText(lb,115,y+28);
+   g.fillStyle="#dcefe0";rr(g,430,y+8,430,24,12);g.fill();g.fillStyle=G;if(p.c)rr(g,430,y+8,Math.max(24,430*p.c/p.t),24,12),g.fill();
+   g.textAlign="right";g.fillStyle="#1a1a1a";g.font="800 25px "+FN;g.fillText(p.c+"/"+p.t,W-115,y+28)});
   const d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  T("Taken on "+d,1215,24,"#cfe8d8","normal");T("BROUGHT TO YOU BY NUASA E-LIBRARY",1275,30,"#f5b82e");
+  g.save();g.shadowColor="rgba(25,100,45,.2)";g.shadowBlur=24;g.fillStyle="#fff";rr(g,0,1215,W,200,70);g.fill();g.restore();
+  T("Taken on "+d,W/2,1262,24,"#777","500");
+  g.font="500 28px "+FN;const t1="Brought to you by",t2="NUASA E-Library";g.font="500 28px "+FN;const w1=g.measureText(t1).width;g.font="800 34px "+FN;const w2=g.measureText(t2).width;let x=(W-(w1+60+w2))/2;
+  T(t1,x,1315,28,"#777","500","left");x+=w1+14;g.save();g.beginPath();g.arc(x+20,1304,20,0,7);g.clip();g.drawImage(im,x,1284,40,40);g.restore();x+=54;T(t2,x,1315,34,G,"800","left");
   c.toBlob(b=>{cardBlob=b;$("cardimg").src=URL.createObjectURL(b)},"image/jpeg",.93)};im.src=LOGO}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const fname=()=>"NUASA-Accountancy-Challenge-"+S.name.replace(/[^A-Za-z0-9]+/g,"-")+".jpg";
@@ -237,7 +295,7 @@ $("dl").onclick=async()=>{$("derr").textContent="";if(!cardBlob)return;
  try{const dl=window.claude&&await claude.use("downloads");if(dl){const buf=new Uint8Array(await cardBlob.arrayBuffer());let s="";buf.forEach(v=>s+=String.fromCharCode(v));await dl.save({filename:fname(),data:cardBlob});return}}catch(e){}
  try{const a=document.createElement("a");a.href=URL.createObjectURL(cardBlob);a.download=fname();document.body.appendChild(a);a.click();a.remove()}catch(e){$("derr").textContent="Press and hold the picture to save it."}};
 $("sh").onclick=async()=>{$("derr").textContent="";try{const f=new File([cardBlob],fname(),{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:"My NUASA Accountancy Challenge CBT score"});else $("derr").textContent="Sharing isn’t supported here. Download the picture and post it on the group."}catch(e){}};
-$("again").onclick=()=>{$("result").classList.add("hide");$("start").classList.remove("hide");$("confirm").classList.add("hide");$("submit").classList.remove("hide");S=null;drawAreas();window.scrollTo(0,0)};
+$("again").onclick=()=>{document.body.classList.remove("inq");$("result").classList.add("hide");$("start").classList.remove("hide");$("confirm").classList.add("hide");$("submit").classList.remove("hide");S=null;drawAreas();window.scrollTo(0,0)};
 const SU="https://wcikankedtelqbojzjdm.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndjaWthbmtlZHRlbHFib2p6amRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4NzQ4ODAsImV4cCI6MjEwNzQ1MDg4MH0.lo1ZscA3uVBsggtxHW9U2YPPDhQAWYa3pATioq83wQ4";
 let sb=null,user=null,upMode=false;try{sb=supabase.createClient(SU,SK)}catch(e){}
 function uname(u){const m=(u&&u.user_metadata)||{};return String(m.full_name||"").trim()}
