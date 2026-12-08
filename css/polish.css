@@ -1,0 +1,82 @@
+/* ===== polish layer ===== */
+h1,h2,h3{text-wrap:balance}p,.lead{text-wrap:pretty}
+body{font-feature-settings:"ss01","kern"}
+.stats b,.tm,.price,.sc2,.demo .t b{font-variant-numeric:tabular-nums}
+/* hero: asymmetric, quieter, no glow blobs */
+.hero{padding:132px 0 76px}
+.hero:after{display:none}
+.hero:before{opacity:.55;-webkit-mask-image:radial-gradient(ellipse 60% 70% at 15% 0,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse 60% 70% at 15% 0,#000 10%,transparent 70%)}
+.hg{gap:72px;align-items:end}
+h1{font-size:clamp(38px,5.6vw,68px);line-height:.98;letter-spacing:-.045em;font-weight:800}
+.hero p.lead{font-size:18px;line-height:1.55;max-width:470px;margin-top:24px}
+.pill i{box-shadow:none}
+.cta{margin-top:32px}
+.btn.ghost{border-color:transparent;color:var(--mut);padding:0 8px}.btn.ghost:hover{color:var(--fg);background:none}
+.stats{gap:0;margin-top:48px;border-top:1px solid var(--line);padding-top:22px}
+.stats>div{padding-right:34px;margin-right:34px;border-right:1px solid var(--line)}.stats>div:last-child{border:0;margin:0;padding:0}
+.stats b{font-size:30px}
+.demo{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -24px rgba(0,0,0,.7)}
+:root[data-theme="light"] .demo{box-shadow:0 24px 50px -28px rgba(10,30,15,.25)}
+/* section rhythm */
+section.sec{padding:104px 0}
+.sh{margin-bottom:44px;align-items:flex-end}.sh h2{letter-spacing:-.04em;line-height:1}
+/* level cards: no lift, no glow, accent rule on selection */
+.lvc{border-radius:14px;transition:border-color .2s,background .2s}
+.lvc:hover,.lvc.on{transform:none}
+.lvc:hover{background:var(--sub)}
+.lvc.on{border-color:var(--line);box-shadow:inset 0 2px 0 var(--g)}
+.lvc.on:after{display:none}
+.lvc b{color:var(--mut);transition:color .2s}.lvc.on b,.lvc:hover b{color:var(--fg)}
+/* course cards: green is for the one primary action, not for every card */
+.cc{border-radius:14px}
+.cc .btn.p{background:transparent;color:var(--g);border-color:color-mix(in srgb,var(--g) 38%,var(--line))}
+.cc .btn.p:hover{background:var(--g);color:#04130a;border-color:var(--g)}
+:root[data-theme="light"] .cc .btn.p{color:#15803d}
+.cc .btn.s{color:var(--fg)}
+/* CBT panel: flat, one accent, no corner glow */
+.cbt{background:var(--card);border-radius:22px}
+.cbt:before{display:none}
+.ul{gap:12px}
+.ul li:before{width:14px;height:14px;margin-top:5px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5 11-12'/%3E%3C/svg%3E") center/14px no-repeat}
+/* feature trio: ruled columns instead of three identical boxed cards */
+.fg{gap:0;border-top:1px solid var(--fg)}
+.fg .card{background:none;border:0;border-radius:0;padding:28px 32px 8px 0;margin-right:32px;border-right:1px solid var(--line)}
+.fg .card:last-child{border:0;margin:0}
+.fg .ico{background:none;width:auto;height:auto;color:var(--mut);display:block;margin-bottom:34px}
+.fg .ico svg{width:22px;height:22px}
+.fg h3{font-size:22px;margin:0 0 10px;letter-spacing:-.03em}
+.fg p{max-width:300px}
+/* steps: a timeline, large quiet numerals */
+.steps{gap:0;position:relative}
+.steps .card{background:none;border:0;border-radius:0;border-top:1px solid var(--line);padding:22px 24px 0 0}
+.steps .card:before{border:0;width:auto;height:auto;border-radius:0;display:block;font:800 44px/1 var(--d);letter-spacing:-.05em;color:var(--mut);margin-bottom:22px;content:"0" counter(s)}
+.steps .card:first-child{border-top-color:var(--g)}
+.steps .card:first-child:before{color:var(--g)}
+/* FAQ: title left, answers right */
+#faq .w{max-width:1160px!important;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
+#faq .sh{margin:0}#faq .sh h2{max-width:420px}
+details{padding:22px 0}details:first-of-type{border-top:1px solid var(--line)}
+summary:after{font-weight:400}
+/* buttons */
+.btn{border-radius:10px;letter-spacing:-.005em}
+.btn.p{box-shadow:none}
+/* footer */
+footer{padding-top:64px}
+@media(max-width:900px){
+  .hero{padding:104px 0 56px}.hg{gap:44px;align-items:start}
+  section.sec{padding:72px 0}
+  .fg{border-top:0}.fg .card{border-right:0;margin:0;border-top:1px solid var(--line);padding:22px 0 26px}.fg .card:first-child{border-top-color:var(--fg)}
+  .fg .ico{margin-bottom:16px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
+  #faq .w{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+@media(max-width:480px){
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .cta{display:grid;grid-template-columns:1fr 1fr}.cta .btn.p{grid-column:1/-1;height:50px}.cta .btn.s{grid-column:1/-1}.cta .btn.ghost{justify-self:start;padding:0}
+  .stats>div{padding-right:18px;margin-right:18px}
+}
+
+/* hero question slideshow + QuickBooks guide */
+.dmBx{transition:opacity .18s}.dmOut{opacity:0}.demo .op span{flex:1}
+.dmD{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:18px}.dmD button{width:8px;height:8px;border-radius:9px;background:var(--line);padding:0;transition:width .2s,background .2s}.dmD button.on{background:var(--g);width:22px}
+.payR{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.payR b{text-align:right}

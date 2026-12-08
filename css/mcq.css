@@ -1,0 +1,16 @@
+.mcQz{margin:0;padding:16px clamp(14px,3vw,24px);border-top:1px solid var(--line);background:var(--card)}
+.mcQz h4{font:700 16px/1.3 var(--d,inherit);margin:0 0 2px;color:var(--fg)}
+.mcQz .qs{font-size:13px;color:var(--mut);margin-bottom:12px}
+.mcQz .qb{margin:0 0 16px}
+.mcQz .qq{font-weight:600;margin:0 0 8px;color:var(--fg)}
+.mcQz .qo{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sub);color:var(--fg);font:inherit;cursor:pointer}
+.mcQz .qo b{min-width:20px;color:var(--mut)}
+.mcQz .qo:hover:not(:disabled){border-color:var(--g)}
+.mcQz .qo.ok{border-color:var(--g);background:rgba(34,197,94,.14)}
+.mcQz .qo.bad{border-color:var(--r);background:rgba(239,68,68,.12)}
+.mcQz .qo:disabled{cursor:default}
+.mcQz .qo.rv{border-color:var(--g);background:rgba(34,197,94,.14)}
+#crg article:not(.mcOpen) .mcQz{display:none!important}
+.mcQz .qn{font-size:13px;color:var(--mut);margin:0 0 10px}
+.mcQz .qr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600}
+.mcQz .qr button{height:38px}

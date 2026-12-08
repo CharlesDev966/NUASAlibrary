@@ -1,0 +1,46 @@
+/* ===== MOTION SYSTEM (CSS only adds motion; layout, colours and content untouched) ===== */
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes wob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,.25)}50%{box-shadow:0 0 0 8px rgba(34,197,94,0)}}
+@keyframes ping{0%{r:6;opacity:.6}100%{r:26;opacity:0}}
+
+/* 1. page-load entrance (hero headline, then CTA row) */
+.hero h1.up{animation:rise .8s .05s both}
+.hero .cta{animation:rise .8s .3s both}
+
+/* 2. scroll reveal: only hides content once JS has added .js to <html> */
+.js .rv{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.js .rv.in{opacity:1;transform:none}
+
+/* 3. rotating headline word (your #rot) */
+#rot{display:inline-block;transition:opacity .35s,transform .35s}
+#rot.out{opacity:0;transform:translateY(8px)}
+
+/* 4. ambient loops */
+.pill i{animation:pulse 2s infinite}            /* hero status dot */
+.wob{animation:wob 5s ease-in-out infinite}     /* use on an avatar/photo chip */
+.ping{animation:ping 2.4s infinite}             /* use on an SVG <circle> map marker ring */
+
+/* 5. hover micro-interactions (transform/opacity only) */
+.btn.p{transition:transform .2s,background .2s,border-color .2s}
+.btn.p:hover:not(:disabled){transform:translateY(-3px)}
+.btn.p:hover:not(:disabled):active{transform:translateY(-1px) scale(.97)}
+.cc .btn{transition:transform .2s,background .2s,border-color .2s}
+.cc .btn:hover:not(:disabled){transform:translateY(-2px)}
+.cc .btn:hover:not(:disabled):active{transform:scale(.97)}
+.pill{transition:transform .2s,border-color .2s}
+a.pill:hover,button.pill:hover{transform:translateY(-3px)}
+.pvx img,#crg .mcT .mcF{transition:transform .6s}
+.cc:hover .pvx img,.card:hover .pvx img,#crg article:hover .mcT .mcF{transform:scale(1.06)}
+.seg button,.pjTab{transition:background .2s,color .2s}
+.pvx:not(.ext):after{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .2s,transform .2s,background .2s,color .2s}
+.pvx:not(.ext):hover:after{background:var(--g);color:#04130a}
+#crg .mcT>span{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,color .2s}
+#crg article:hover .mcT>span{background:var(--g);color:#04130a}
+
+/* 6. global + accessibility */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+}
