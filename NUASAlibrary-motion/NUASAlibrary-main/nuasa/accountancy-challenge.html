@@ -12,7 +12,7 @@
 :root{--g:#34ba34;--g2:#146e2d;--gold:#f4bc3c;--ink:#1f1f1f;--mute:#555;--line:#d3ead8;--ok:#1f9d4d;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45;min-height:100vh;
+html,body{overflow-x:hidden}body{margin:0;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45;min-height:100vh;
 background:radial-gradient(520px 420px at 95% 8%,rgba(120,214,130,.38),transparent 70%),radial-gradient(520px 420px at 0% 48%,rgba(120,214,130,.32),transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 2px,transparent 2px 46px),repeating-linear-gradient(-45deg,rgba(255,255,255,.4) 0 2px,transparent 2px 46px),linear-gradient(180deg,#dff0f6,#d3efd7 70%);background-attachment:fixed}
 .wrap{max-width:780px;margin:0 auto;padding:14px 16px 40px;position:relative}
 .hero{position:relative;padding:6px 0 8px}
@@ -26,18 +26,18 @@ h1 .g{display:block;color:var(--g)}h1 .d{display:inline-block;color:#444}
 h1 i{display:inline-block;font-size:.34em;font-weight:500;color:#444;transform:rotate(-6deg);margin-left:.5em;letter-spacing:0}
 .tl{color:var(--mute);margin:6px 0 0;font-size:1rem}
 .sp{position:absolute;width:26px;height:26px;color:var(--g)}
-.sp.s1{right:4%;top:-2px}.sp.s2{left:-6px;top:120px;color:var(--gold)}.sp.s3{right:2%;top:150px;color:var(--gold);width:20px;height:20px}
-.card{background:#fff;border-radius:26px;padding:20px;margin:16px 0;box-shadow:0 14px 34px rgba(25,100,45,.16);position:relative}
+.sp.s1{right:4%;top:-2px}.sp.s2{left:2px;top:104px;color:var(--gold);width:16px;height:16px}.sp.s3{right:2%;top:150px;color:var(--gold);width:20px;height:20px}
+.card{min-width:0;overflow-wrap:anywhere;background:#fff;border-radius:26px;padding:20px;margin:16px 0;box-shadow:0 14px 34px rgba(25,100,45,.16);position:relative}
 .card h2{margin:0 0 4px;font-size:1.25rem;font-weight:800}
 .six{display:flex;align-items:center;gap:16px;overflow:hidden}
 .six .big{padding-top:22px;font-size:9.5rem;font-weight:900;line-height:.82;background:linear-gradient(180deg,#46cf46,#146e2d);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:-4px}
 .six .only{position:absolute;left:22px;top:12px;font-weight:800;color:#444;font-size:1.05rem;letter-spacing:.1em}
 .six .tx b{display:block;font-size:2rem;font-weight:800;line-height:1.05}
-.six .tx span{display:block;color:var(--mute);font-weight:500}
-.pill{display:inline-block;background:var(--gold);color:#3a2a05;font-weight:800;border-radius:99px;padding:7px 16px;margin-top:10px;font-size:.9rem}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:340px){.info{grid-template-columns:1fr}}
-.info .card{margin:0;display:flex;align-items:center;gap:12px}
+.six .tx span{display:block;color:var(--mute);font-weight:500}.six .tx{min-width:0}
+.six .tx span.pill,.pill{display:inline-block;font-weight:800;background:var(--gold);color:#3a2a05;font-weight:800;border-radius:99px;padding:7px 16px;margin-top:10px;font-size:.9rem}
+.info{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.info{grid-template-columns:minmax(0,1fr)}}
+.info .card{margin:0;display:flex;align-items:center;gap:14px;min-width:0}
 .info small{display:block;color:var(--mute);font-weight:500}
 .info b{font-size:1.5rem;font-weight:800;color:var(--g);line-height:1.1}
 .info .dt b{color:#1f1f1f;font-size:1.25rem}
@@ -169,6 +169,52 @@ input:focus{outline:none;border-color:var(--g);background:#fff}
 </div>
 <script>
 const BANK={};
+BANK.fin=[
+["The primary financial objective of a company is generally to:","Maximise shareholders' wealth","Maximise short-term profit only","Minimise taxes only","Maximise the number of employees"],
+["The agency problem arises from a conflict of interest between:","Shareholders and managers","Auditors and tax authorities","Customers and suppliers","Employees and regulators"],
+["The present value of ₦100,000 receivable in one year at a 10% discount rate is approximately:","₦90,909","₦110,000","₦100,000","₦90,000"],
+["₦1,000 invested at 10% per year compounded annually will be worth how much after two years?","₦1,210","₦1,200","₦1,100","₦1,020"],
+["The present value of a perpetuity paying ₦50,000 per year at a 10% discount rate is:","₦500,000","₦5,000","₦55,000","₦45,000"],
+["The decision rule under the Net Present Value (NPV) method is to accept a project if the NPV is:","Positive","Negative","Zero or negative","Less than the payback period"],
+["The Internal Rate of Return (IRR) is the discount rate at which:","NPV equals zero","NPV is maximised","Payback equals one year","Profit equals zero"],
+["An investment of ₦100,000 returns ₦121,000 at the end of year 2. At a 10% cost of capital the NPV is:","Zero","₦21,000","₦100,000","-₦21,000"],
+["An initial investment of ₦300,000 yields ₦100,000 per year. The payback period is:","3 years","2 years","4 years","30 years"],
+["A weakness of the payback method is that it:","Ignores the time value of money and cash flows after payback","Is too complex to compute","Uses discounted cash flows","Always rejects profitable projects"],
+["If two projects are mutually exclusive and NPV and IRR conflict, the preferred criterion is generally:","NPV","IRR","Payback","Accounting rate of return"],
+["Under capital rationing, for divisible projects, projects are ranked using the:","Profitability index","Payback period","Accounting rate of return","Dividend yield"],
+["The Capital Asset Pricing Model (CAPM) gives the cost of equity as:","Risk-free rate + beta × (market return − risk-free rate)","Dividend ÷ share price only","Risk-free rate × beta","Market return − beta"],
+["Risk-free rate 8%, beta 1.5, market return 14%. The cost of equity under CAPM is:","17%","21%","12%","9%"],
+["The beta of the market portfolio is:","1","0","1.5","2"],
+["Under the dividend growth model, share price equals:","Next year's dividend ÷ (cost of equity − growth rate)","Current dividend × growth rate","Cost of equity ÷ dividend","Dividend × cost of equity"],
+["Next dividend ₦10, cost of equity 15% and growth 5%. The share price is:","₦100","₦66.67","₦200","₦150"],
+["A company pays 12% interest on debt and the tax rate is 30%. The after-tax cost of debt is:","8.4%","12%","3.6%","17.1%"],
+["Equity is 60% of capital at 15% cost and debt is 40% at an after-tax cost of 8%. The WACC is:","12.2%","11.5%","23%","9.0%"],
+["Diversification can eliminate:","Unsystematic (specific) risk","Systematic (market) risk","Inflation risk entirely","All risk"],
+["Systematic risk is measured by:","Beta","Standard deviation of one asset only","Current ratio","Gearing"],
+["Modigliani and Miller (no taxes) propose that the value of a firm is:","Independent of its capital structure","Higher with more debt","Higher with more equity","Dependent on dividend payout only"],
+["The weak form of the Efficient Market Hypothesis says share prices reflect:","All past price information","All public information","All public and private information","No information"],
+["The semi-strong form of the Efficient Market Hypothesis says prices reflect:","All publicly available information","Only past prices","Inside information only","Only dividends"],
+["A rights issue is an offer of new shares to:","Existing shareholders in proportion to their holdings","The general public only","Employees only","Lenders only"],
+["Which is a source of long-term finance?","Debentures","Trade payables","Bank overdraft","Accrued expenses"],
+["Treasury bills are traded in the:","Money market","Capital market","Commodity market","Foreign exchange spot market only"],
+["A forward contract is used to:","Fix an exchange rate for a future transaction","Increase interest rates","Reduce tax","Avoid auditing"],
+["The Nigerian Exchange (NGX) is where:","Securities are listed and traded","Banks' reserves are set","Taxes are paid","Companies are registered"],
+["The regulator of the capital market in Nigeria is the:","Securities and Exchange Commission (SEC)","Federal Inland Revenue Service (FIRS)","Nigeria Customs Service","Corporate Affairs Commission only"],
+["Current assets of ₦300 and current liabilities of ₦150 give a current ratio of:","2.0","0.5","1.5","3.0"],
+["Current assets ₦300 (including inventory ₦100) and current liabilities ₦150 give a quick ratio of:","1.33","2.0","0.67","1.0"],
+["Receivables of ₦90,000 and annual credit sales of ₦730,000 give receivables days of:","45 days","90 days","30 days","8 days"],
+["The cash conversion cycle equals:","Inventory days + receivables days − payables days","Inventory days − receivables days + payables days","Receivables days + payables days only","Inventory days only"],
+["EBIT of ₦600 and interest of ₦100 give an interest cover of:","6 times","0.17 times","5 times","700 times"],
+["Share price ₦120 and earnings per share ₦8 give a P/E ratio of:","15","0.07","960","112"],
+["Dividend per share ₦6 and share price ₦120 give a dividend yield of:","5%","20%","0.05%","7.2%"],
+["Annual demand 10,000 units, ordering cost ₦200 per order and holding cost ₦4 per unit per year give an EOQ of:","1,000 units","500 units","2,000 units","100 units"],
+["Nominal interest rate 15.5% and inflation 5% give a real interest rate of approximately:","10%","10.5%","20.5%","7.75%"],
+["A bond with a 10% coupon, issued at par, with a market yield of 10% will trade:","At par","At a premium","At a discount","At zero"],
+["Gearing is a measure of:","The proportion of debt in the capital structure","Liquidity","Inventory turnover","Dividend cover"],
+["Return on Capital Employed (ROCE) is:","Profit before interest and tax ÷ capital employed","Net profit ÷ sales","Dividends ÷ equity","Sales ÷ total assets"],
+["Working capital is:","Current assets less current liabilities","Total assets less total liabilities","Fixed assets less long-term debt","Sales less cost of sales"]
+];
+
 // [question, CORRECT, wrong1, wrong2, wrong3]
 BANK.ifrs=[
 ["Which body issues IFRS Accounting Standards?","International Accounting Standards Board (IASB)","International Federation of Accountants (IFAC)","International Auditing and Assurance Standards Board (IAASB)","Financial Reporting Council of Nigeria (FRC)"],
@@ -211,6 +257,189 @@ BANK.ifrs=[
 ["Under IAS 23, borrowing costs directly attributable to a qualifying asset are:","Capitalised as part of the cost of that asset","Always expensed","Deducted from equity","Recognised in other comprehensive income"],
 ["Under IFRS 15, revenue is recognised when the entity:","Satisfies a performance obligation by transferring control of goods or services","Receives cash from the customer","Issues an invoice","Signs the contract"],
 ["Which are the fundamental qualitative characteristics in the Conceptual Framework?","Relevance and faithful representation","Comparability and timeliness","Verifiability and understandability","Materiality and prudence"]
+];
+
+BANK.ipsas=[
+["Which body develops and issues the International Public Sector Accounting Standards (IPSAS)?","International Public Sector Accounting Standards Board (IPSASB)","International Accounting Standards Board (IASB)","International Auditing and Assurance Standards Board (IAASB)","International Organization of Supreme Audit Institutions (INTOSAI)"],
+["The IPSASB operates under the auspices of which organisation?","International Federation of Accountants (IFAC)","International Monetary Fund (IMF)","World Bank","United Nations Development Programme (UNDP)"],
+["Which two bases of accounting are covered by IPSAS?","Accrual basis and cash basis","Historical basis and current basis","Fund basis and commitment basis","Modified cash basis and budget basis"],
+["Under accrual-basis IPSAS, transactions and events are recognised:","When they occur, regardless of when cash is received or paid","Only when cash is received or paid","When the budget is approved","When the auditor confirms them"],
+["Under the cash basis of IPSAS, the financial statements mainly recognise:","Cash receipts, cash payments and cash balances","Receivables and payables","Accrued income and expenses","Depreciation and impairment"],
+["Which IPSAS deals with the presentation of financial statements?","IPSAS 1","IPSAS 2","IPSAS 3","IPSAS 24"],
+["The public sector equivalent of the statement of profit or loss is the:","Statement of financial performance","Statement of budget variance","Statement of net worth","Statement of appropriations"],
+["In IPSAS, the residual interest in assets after deducting liabilities is called:","Net assets/equity","Retained surplus only","Accumulated fund balance reserve","Capital grant"],
+["IPSAS 2 deals with:","Cash flow statements","Inventories","Borrowing costs","Segment reporting"],
+["IPSAS 3 deals with:","Accounting policies, changes in accounting estimates and errors","Related party disclosures","Investment property","Employee benefits"],
+["IPSAS 24 requires an entity to present:","A comparison of budget and actual amounts","A schedule of all government debts only","A forecast of next year's taxes","Only the approved budget"],
+["A transaction in which an entity receives value from another entity without directly giving approximately equal value in return is a:","Non-exchange transaction","Exchange transaction","Barter transaction","Contingent transaction"],
+["Which of the following is typically a non-exchange revenue of a government?","Taxes","Sale of goods at market price","Interest on a bank deposit","Rent from a commercial lease"],
+["In an exchange transaction, the entity:","Receives assets or services and directly gives approximately equal value in return","Receives value and gives nothing","Receives only cash","Gives value without any expectation of return"],
+["Under IPSAS 12, inventories held for distribution at no charge or for a nominal charge are measured at the lower of cost and:","Current replacement cost","Net realisable value","Fair value","Selling price"],
+["Which IPSAS addresses impairment of cash-generating assets?","IPSAS 26","IPSAS 21","IPSAS 31","IPSAS 19"],
+["A non-cash-generating asset is one held primarily to:","Deliver service potential to the public","Generate a commercial return","Be sold in the ordinary course","Be leased to private firms"],
+["Which IPSAS deals with provisions, contingent liabilities and contingent assets?","IPSAS 19","IPSAS 17","IPSAS 20","IPSAS 31"],
+["Which IPSAS deals with consolidated financial statements?","IPSAS 35","IPSAS 34","IPSAS 36","IPSAS 38"],
+["Under IPSAS 35, control exists when an entity has power over another entity and:","Is exposed to variable benefits from its involvement and can use its power to affect them","Holds exactly 50% of its budget","Appoints the external auditor","Provides at least some grants to it"],
+["IPSAS 33 deals with:","First-time adoption of accrual-basis IPSAS","Adoption of the cash basis","Public sector combinations","Service concession arrangements"],
+["IPSAS 33 allows a transitional period of up to how many years for recognising or measuring certain assets and liabilities?","Three years","One year","Five years","Ten years"],
+["Which IPSAS deals with financial instruments?","IPSAS 41","IPSAS 39","IPSAS 42","IPSAS 46"],
+["Which IPSAS deals with employee benefits?","IPSAS 39","IPSAS 41","IPSAS 43","IPSAS 45"],
+["IPSAS 42 deals with:","Social benefits","Leases","Transfer expenses","Retirement benefit plans"],
+["IPSAS 43 deals with:","Leases","Revenue","Measurement","Agriculture"],
+["IPSAS 45 deals with:","Property, plant and equipment","Intangible assets","Inventories","Investment property"],
+["IPSAS 46 deals with:","Measurement","Revenue","Financial instruments","Borrowing costs"],
+["IPSAS 47 deals with:","Revenue","Transfer expenses","Segment reporting","Related parties"],
+["IPSAS 48 deals with:","Transfer expenses","Revenue from taxes only","Employee benefits","Budget information"],
+["IPSAS 49 deals with:","Retirement benefit plans","Social benefits","Agriculture","Impairment of assets"],
+["IPSAS 31 deals with:","Intangible assets","Inventories","Leases","Investment property"],
+["IPSAS 32 deals with service concession arrangements from the perspective of the:","Grantor","Operator","Lender","External auditor"],
+["IPSAS 40 deals with:","Public sector combinations","Consolidated financial statements","Joint arrangements","Separate financial statements"],
+["IPSAS 20 requires disclosure about:","Related parties and key management personnel","Foreign currency translation","Borrowing costs","Segment revenues only"],
+["IPSAS 18 requires reporting of segments based on:","Service or geographical groupings of the entity's activities","Political party affiliation","The budget head only","Funding source only"],
+["IPSAS 16 deals with:","Investment property","Agriculture","Inventories","Property, plant and equipment"],
+["IPSAS 4 deals with:","The effects of changes in foreign exchange rates","Borrowing costs","Cash flow statements","Accounting policies"],
+["Which of the following is NOT a qualitative characteristic in the IPSASB Conceptual Framework?","Profitability","Relevance","Faithful representation","Comparability"],
+["The two main objectives of public sector general purpose financial reporting are accountability and:","Decision-usefulness","Profit maximisation","Tax minimisation","Budget approval"]
+];
+
+BANK.isa=[
+["Which body issues the International Standards on Auditing (ISAs)?","International Auditing and Assurance Standards Board (IAASB)","International Accounting Standards Board (IASB)","International Ethics Standards Board for Accountants (IESBA)","International Public Sector Accounting Standards Board (IPSASB)"],
+["ISA 200 states that the purpose of an audit is to enhance the degree of confidence of:","Intended users in the financial statements","Management in its budget","The tax authority in tax returns","The auditor in his own fees"],
+["An audit provides which level of assurance?","Reasonable assurance","Absolute assurance","Limited assurance","No assurance"],
+["Which are the fundamental ethical principles in the IESBA Code of Ethics?","Integrity, objectivity, professional competence and due care, confidentiality, professional behaviour","Integrity, profitability, independence, confidentiality, loyalty","Objectivity, speed, accuracy, secrecy, courtesy","Honesty, prudence, materiality, consistency, going concern"],
+["Professional scepticism means the auditor has:","A questioning mind and critically assesses audit evidence","A suspicion that management is dishonest","Complete trust in management's representations","A duty to prove fraud"],
+["Audit risk is the risk that the auditor:","Expresses an inappropriate opinion when the financial statements are materially misstated","Is not paid for the audit","Loses the audit client","Cannot attend the stocktake"],
+["Audit risk is a function of:","Risks of material misstatement and detection risk","Inherent risk and business risk only","Sampling risk and fee risk","Control risk and reputational risk"],
+["The risk of material misstatement consists of:","Inherent risk and control risk","Detection risk and sampling risk","Business risk and audit risk","Fraud risk and tax risk"],
+["Detection risk is the risk that:","The auditor's procedures will not detect a material misstatement that exists","Management overrides controls","A transaction is unrecorded","The client goes into liquidation"],
+["Who is primarily responsible for the preparation of the financial statements?","Management","The external auditor","The audit committee chairman only","The tax authority"],
+["ISA 210 deals with:","Agreeing the terms of audit engagements","Audit documentation","Audit evidence","Going concern"],
+["ISA 230 deals with:","Audit documentation","Audit planning","Written representations","Materiality"],
+["ISA 240 deals with the auditor's responsibilities relating to:","Fraud in an audit of financial statements","Laws and regulations only","Related parties","Subsequent events"],
+["Which three conditions make up the fraud triangle?","Incentive or pressure, opportunity and rationalisation","Motive, weakness and discovery","Greed, secrecy and collusion","Opportunity, detection and penalty"],
+["ISA 250 deals with the auditor's consideration of:","Laws and regulations","Group audits","Estimates","Sampling"],
+["ISA 260 deals with communication with:","Those charged with governance","The tax authority","Competitors","Employees"],
+["ISA 265 deals with communicating deficiencies in:","Internal control","Audit fees","Financial reporting standards","Tax compliance"],
+["ISA 300 deals with:","Planning an audit of financial statements","Audit sampling","Opinion forming","Analytical procedures"],
+["ISA 315 (Revised 2019) deals with:","Identifying and assessing the risks of material misstatement","Auditor's responses to assessed risks","Evaluating misstatements","Using the work of an expert"],
+["ISA 320 deals with materiality in:","Planning and performing an audit","Reporting key audit matters","Group audits","Written representations"],
+["Performance materiality is set:","At a level below overall materiality","At a level above overall materiality","Equal to the audit fee","At zero"],
+["ISA 330 deals with:","The auditor's responses to assessed risks","Audit documentation","Audit evidence","External confirmations"],
+["ISA 450 deals with:","Evaluation of misstatements identified during the audit","Planning the audit","Reporting to regulators","Audit sampling"],
+["ISA 500 deals with:","Audit evidence","Audit planning","Written representations","Opening balances"],
+["Audit evidence must be:","Sufficient and appropriate","Sufficient and cheap","Appropriate and signed by management","Oral and written"],
+["The 'sufficiency' of audit evidence refers to its:","Quantity","Reliability","Relevance","Timeliness"],
+["The 'appropriateness' of audit evidence refers to its:","Quality (relevance and reliability)","Quantity","Cost","Age"],
+["Which type of audit evidence is generally the most reliable?","Evidence obtained directly by the auditor from external sources","Oral explanations from management","Photocopies of documents","Unsigned internal memos"],
+["ISA 505 deals with:","External confirmations","Related parties","Subsequent events","Going concern"],
+["ISA 520 deals with:","Analytical procedures","Audit sampling","Materiality","Documentation"],
+["ISA 530 deals with:","Audit sampling","Analytical procedures","Accounting estimates","Fraud"],
+["Tests of controls are performed to:","Evaluate the operating effectiveness of controls","Detect misstatements in account balances directly","Estimate the audit fee","Confirm payables with suppliers"],
+["Substantive procedures are designed to:","Detect material misstatements at the assertion level","Assess the tone at the top","Evaluate management's integrity only","Draft the engagement letter"],
+["ISA 540 (Revised) deals with:","Auditing accounting estimates and related disclosures","Related parties","Using internal auditors","Written representations"],
+["ISA 550 deals with:","Related parties","Segment reporting","Group audits","Opening balances"],
+["ISA 560 deals with:","Subsequent events","Going concern","Fraud","Planning"],
+["ISA 570 (Revised) deals with:","Going concern","Subsequent events","Comparative information","Other information"],
+["ISA 580 deals with:","Written representations","Audit evidence","External confirmations","Documentation"],
+["ISA 600 (Revised) deals with special considerations in:","Audits of group financial statements","Audits of small entities only","Public sector audits only","Review engagements"],
+["ISA 700 (Revised) deals with:","Forming an opinion and reporting on financial statements","Modifications to the opinion","Key audit matters","Emphasis of matter"],
+["ISA 701 deals with communicating:","Key audit matters in the independent auditor's report","Going concern","Fraud","Written representations"],
+["ISA 705 (Revised) deals with:","Modifications to the opinion in the independent auditor's report","Emphasis of matter paragraphs","Other information","Comparative information"],
+["A qualified opinion is expressed when misstatements are material but:","Not pervasive","Pervasive","Immaterial","Fraudulent"],
+["An adverse opinion is expressed when misstatements are:","Both material and pervasive","Immaterial","Material but not pervasive","Only in the notes"],
+["A disclaimer of opinion is issued when the auditor:","Cannot obtain sufficient appropriate audit evidence and the possible effects are material and pervasive","Finds immaterial errors","Disagrees with one accounting policy only","Is not paid"],
+["ISA 706 (Revised) deals with:","Emphasis of matter and other matter paragraphs","Key audit matters","Going concern","Group audits"],
+["ISA 720 (Revised) deals with the auditor's responsibilities relating to:","Other information","Comparative information","Related parties","Sampling"],
+["ISQM 1 deals with a firm's responsibilities for:","Its system of quality management","Audit sampling","Tax advice","Internal audit work"]
+];
+
+BANK.mgt=[
+["A cost that remains constant in total regardless of changes in activity level within the relevant range is a:","Fixed cost","Variable cost","Mixed cost","Step cost only"],
+["A cost that changes in direct proportion to changes in activity level is a:","Variable cost","Fixed cost","Sunk cost","Committed cost"],
+["Prime cost is the total of:","Direct materials, direct labour and direct expenses","Direct labour and factory overheads","Direct materials and factory overheads","All production and administration costs"],
+["Conversion cost is the sum of:","Direct labour and manufacturing overheads","Direct materials and direct labour","Direct materials and overheads","Selling and distribution costs"],
+["Which of these is a period cost?","Office administration salaries","Direct materials","Direct labour","Factory rent"],
+["A cost that has already been incurred and cannot be recovered is a:","Sunk cost","Relevant cost","Opportunity cost","Avoidable cost"],
+["The benefit forgone by choosing one alternative over the next best alternative is the:","Opportunity cost","Sunk cost","Fixed cost","Standard cost"],
+["Selling price per unit is ₦50 and variable cost per unit is ₦30. The contribution per unit is:","₦20","₦30","₦50","₦80"],
+["Selling price per unit is ₦50 and variable cost per unit is ₦30. The contribution margin ratio is:","40%","60%","30%","20%"],
+["Fixed costs are ₦200,000 and contribution per unit is ₦20. The break-even point in units is:","10,000 units","4,000 units","20,000 units","200,000 units"],
+["Fixed costs are ₦200,000 and the contribution margin ratio is 40%. The break-even sales value is:","₦500,000","₦80,000","₦200,000","₦800,000"],
+["Fixed costs are ₦200,000, contribution per unit is ₦20 and the target profit is ₦100,000. The units required are:","15,000 units","5,000 units","10,000 units","20,000 units"],
+["Break-even is 10,000 units and actual sales are 12,000 units. The margin of safety in units is:","2,000 units","10,000 units","12,000 units","22,000 units"],
+["The margin of safety indicates:","How far sales can fall before a loss is made","The profit at break-even","The fixed cost per unit","The total variable cost"],
+["Under marginal costing, fixed production overheads are:","Treated as period costs","Included in the cost of closing inventory","Spread over the units produced","Treated as variable costs"],
+["Under absorption costing, fixed production overheads are:","Absorbed into the cost of units produced","Charged entirely to the period","Ignored","Treated as selling costs"],
+["When production exceeds sales, absorption costing profit compared with marginal costing profit will be:","Higher","Lower","The same","Zero"],
+["Production is 10,000 units, sales are 8,000 units and fixed overhead is ₦5 per unit. Absorption costing profit exceeds marginal costing profit by:","₦10,000","₦40,000","₦50,000","₦2,000"],
+["A budgeted overhead of ₦600,000 and 20,000 machine hours give an overhead absorption rate of:","₦30 per machine hour","₦3 per machine hour","₦300 per machine hour","₦12,000,000 per machine hour"],
+["Actual overheads of ₦650,000 and absorbed overheads of ₦600,000 give:","₦50,000 under-absorbed overhead","₦50,000 over-absorbed overhead","₦1,250,000 under-absorbed overhead","No difference"],
+["The principal budget factor is:","The factor that limits the activities of an organisation","The largest expense in the budget","The tax rate","The auditor's fee"],
+["A flexible budget is:","A budget adjusted to the actual level of activity","A budget that never changes","A budget for fixed costs only","A cash budget only"],
+["Zero-based budgeting requires that:","Every activity is justified afresh from a zero base each period","Last year's budget is increased by inflation","Only new activities are budgeted","All budgets are set to zero profit"],
+["The master budget normally consists of:","Budgeted income statement, budgeted statement of financial position and cash budget","Only the sales budget","Only the production budget","Only the labour budget"],
+["A standard cost is:","A predetermined cost of a unit of product or service","The actual cost incurred","The selling price","The average of past costs only"],
+["Actual 1,000 kg were bought at ₦52 per kg and the standard price is ₦50 per kg. The material price variance is:","₦2,000 adverse","₦2,000 favourable","₦50,000 adverse","₦1,000 favourable"],
+["Actual usage was 1,000 kg for output that should use 900 kg at ₦50 per kg. The material usage variance is:","₦5,000 adverse","₦5,000 favourable","₦100 adverse","₦50,000 adverse"],
+["Actual labour cost was ₦105,000 for 500 hours and the standard rate is ₦200 per hour. The labour rate variance is:","₦5,000 adverse","₦5,000 favourable","₦105,000 adverse","₦100,000 favourable"],
+["Actual hours were 500 against 480 standard hours allowed at ₦200 per hour. The labour efficiency variance is:","₦4,000 adverse","₦4,000 favourable","₦20 adverse","₦96,000 adverse"],
+["Which of these is a relevant cost for decision-making?","A future cash flow that differs between alternatives","A cost already incurred","An allocated head office cost that will not change","Depreciation of existing equipment"],
+["Material in stock cost ₦10,000, has no other use and could be sold for ₦6,000. Its relevant cost for a new job is:","₦6,000","₦10,000","₦4,000","Nil"],
+["When there is one limiting factor, products should be ranked by:","Contribution per unit of the limiting factor","Selling price per unit","Total sales revenue","Fixed costs per unit"],
+["In a make-or-buy decision with spare capacity and unavoidable fixed costs, the entity should compare:","The variable cost of making with the purchase price","The full absorbed cost of making with the purchase price","The selling price with the purchase price","Fixed costs only"],
+["The four perspectives of the Balanced Scorecard are:","Financial, customer, internal business process, learning and growth","Sales, production, finance, HR","Cost, quality, time, flexibility","Input, process, output, outcome"],
+["Return on investment (ROI) is calculated as:","Profit divided by capital employed","Capital employed divided by profit","Profit multiplied by sales","Sales divided by assets"],
+["Residual income is:","Profit less an imputed interest charge on capital employed","Profit divided by capital","Sales less variable costs","Revenue less fixed costs"],
+["In Activity-Based Costing (ABC), overheads are assigned using:","Cost drivers","A single blanket rate","Direct labour cost only","Selling prices"],
+["Process costing is most suitable for:","Continuous mass production of identical units","One-off custom jobs","Construction contracts only","Consulting assignments"],
+["Target costing sets the target cost as:","Target selling price less target profit margin","Cost plus a fixed margin","Last year's cost","Variable cost only"],
+["Kaizen costing aims at:","Continuous small improvements and cost reduction","One-off large cost cuts","Maximising stock levels","Ignoring costs during production"],
+["The minimum transfer price from a selling division that has spare capacity is generally:","Marginal cost","Full market price","Zero","Selling price to the public plus profit"],
+["Cost-plus pricing sets selling price as:","Cost plus a percentage mark-up","Market price less discounts","Variable cost only","Competitors' price"],
+["Life cycle costing considers costs:","From the product's design stage through to its disposal","Only during production","Only during sales","Only during disposal"]
+];
+
+BANK.sds=[
+["Which body issues IFRS Sustainability Disclosure Standards?","International Sustainability Standards Board (ISSB)","International Accounting Standards Board (IASB)","International Auditing and Assurance Standards Board (IAASB)","Task Force on Climate-related Financial Disclosures (TCFD)"],
+["The ISSB operates under which organisation?","IFRS Foundation","International Federation of Accountants","United Nations","World Trade Organization"],
+["IFRS S1 is titled:","General Requirements for Disclosure of Sustainability-related Financial Information","Climate-related Disclosures","Sustainability Reporting Guidelines","Environmental Management Systems"],
+["IFRS S2 is titled:","Climate-related Disclosures","General Requirements for Disclosure of Sustainability-related Financial Information","Social Impact Reporting","Greenhouse Gas Accounting"],
+["IFRS S1 and IFRS S2 were issued by the ISSB in:","June 2023","March 2015","December 2019","January 2026"],
+["IFRS S1 and S2 are effective for annual reporting periods beginning on or after:","1 January 2024","1 January 2020","1 January 2030","1 January 2018"],
+["The primary users of general purpose sustainability-related financial disclosures are:","Existing and potential investors, lenders and other creditors","Employees and trade unions only","Government regulators only","Customers and suppliers only"],
+["Under IFRS S1, information is material if omitting, misstating or obscuring it could reasonably be expected to influence decisions of:","Primary users of general purpose financial reports","The entity's auditor only","The board of directors only","Only the tax authority"],
+["Which four areas make up the core content of IFRS S1 and S2 disclosures?","Governance, strategy, risk management, metrics and targets","Planning, organising, leading, controlling","Inputs, processes, outputs, outcomes","People, planet, profit, policy"],
+["The 'governance' disclosure describes:","The processes, controls and procedures used to monitor and manage sustainability-related risks and opportunities","The entity's tax strategy","The entity's dividend policy","The entity's audit fees"],
+["The 'strategy' disclosure describes:","The entity's approach to managing sustainability-related risks and opportunities","Only the entity's marketing plan","Only the entity's capital structure","Only the entity's staff list"],
+["Which framework did the ISSB's climate disclosure requirements build upon?","Recommendations of the TCFD","The EU Taxonomy only","The Kyoto Protocol only","The King IV Code"],
+["Climate-related physical risks include:","Risks from extreme weather events such as floods and droughts","Risks from carbon taxes","Risks from changes in consumer preference","Risks from new climate regulations"],
+["Climate-related transition risks include:","Risks arising from the shift to a lower-carbon economy such as policy and technology changes","Damage from floods","Damage from wildfires","Rising sea levels"],
+["Scope 1 greenhouse gas emissions are:","Direct emissions from sources owned or controlled by the entity","Indirect emissions from purchased electricity","All other indirect value chain emissions","Emissions from competitors"],
+["Scope 2 greenhouse gas emissions are:","Indirect emissions from purchased electricity, steam, heating or cooling consumed by the entity","Direct emissions from company vehicles","Emissions from the use of sold products","Emissions from employee commuting"],
+["Scope 3 greenhouse gas emissions are:","Other indirect emissions occurring in the entity's value chain","Direct emissions from owned boilers","Emissions from purchased electricity only","Emissions from the entity's offices only"],
+["IFRS S2 requires the measurement of greenhouse gas emissions in accordance with:","The GHG Protocol Corporate Standard","The Basel Accords","The Sarbanes-Oxley Act","The King Report"],
+["IFRS S2 requires absolute gross greenhouse gas emissions to be expressed in:","Metric tonnes of CO2 equivalent","Kilowatt hours","Litres of fuel","Naira per tonne"],
+["Climate resilience in IFRS S2 is assessed using:","Climate-related scenario analysis","Only historical profit trends","Only the audit report","Only the dividend record"],
+["IFRS S1 requires an entity to disclose its sustainability-related risks and opportunities that could reasonably be expected to affect its:","Prospects, including cash flows, access to finance and cost of capital","Staff canteen menu","Logo design","Office location only"],
+["Which time horizons are considered when assessing sustainability-related risks and opportunities?","Short, medium and long term","Daily only","Annual only","Retrospective only"],
+["IFRS S1 requires sustainability-related financial disclosures to be reported:","At the same time as the related financial statements","Five years after the financial statements","Only if requested by the auditor","Only in the directors' report"],
+["IFRS S1 requires the reporting entity to be:","The same as the entity for the related financial statements","Any entity chosen by management","Only the parent's largest subsidiary","The industry association"],
+["Which standards must an entity consider when identifying sustainability-related risks and opportunities in the absence of a specific IFRS Sustainability Disclosure Standard?","SASB Standards","Only GRI Standards","Only ISA 570","Only IPSAS"],
+["Industry-based requirements for IFRS S2 are derived from:","SASB Standards","IPSAS","ISA 700","IFRS 15"],
+["Transition relief in the first year of applying IFRS S1 allows an entity to report:","Only climate-related risks and opportunities","No disclosures at all","Only governance disclosures","Only social disclosures"],
+["Which Scope 3 relief applies in the first annual reporting period of IFRS S2 application?","Scope 3 emissions disclosure is not required","Only Scope 1 is not required","Scope 2 must be audited","All scopes must be double counted"],
+["Which approach to materiality is used in the ISSB standards?","Financial materiality focused on enterprise value","Double materiality only","Impact materiality only","No materiality at all"],
+["Double materiality considers both financial impacts on the entity and:","The entity's impacts on people and the environment","The auditor's fees","The tax rate","The dividend yield"],
+["Which framework is widely associated with impact reporting for stakeholders beyond investors?","GRI Standards","IFRS 9","ISA 315","IPSAS 1"],
+["ESG stands for:","Environmental, Social and Governance","Economic, Statutory and General","Ethical, Standard and Governed","Energy, Safety and Growth"],
+["Greenwashing refers to:","Making misleading claims about an entity's environmental performance","Planting trees","Reducing emissions to zero","Auditing carbon records"],
+["The Paris Agreement aims to limit global temperature rise to well below:","2°C above pre-industrial levels","5°C","10°C","0°C"],
+["Which of the following is a greenhouse gas covered by the GHG Protocol?","Methane (CH4)","Oxygen (O2)","Nitrogen (N2)","Argon (Ar)"],
+["Climate-related opportunities include:","Resource efficiency and the development of low-emission products","Fines for carbon pollution","Floods damaging assets","Stranded assets"],
+["Which of these is an IFRS S2 cross-industry metric category?","Greenhouse gas emissions","Employee birthdays","Office rent","Advertising spend"],
+["An internal carbon price is:","A price an entity uses to assess the financial implications of emissions in its decision-making","A tax set by the central bank","A fee charged by the auditor","The price of electricity"],
+["Which Nigerian body is responsible for the roadmap for adoption of ISSB standards in Nigeria?","Financial Reporting Council of Nigeria (FRC)","Central Bank of Nigeria (CBN)","Federal Inland Revenue Service (FIRS)","Corporate Affairs Commission (CAC) only"],
+["The concept of 'connected information' in IFRS S1 requires disclosures to be linked with:","The related financial statements and other sustainability-related information","Only competitors' reports","Only the tax computation","Only the audit engagement letter"]
 ];
 
 const AREAS=[["ifrs","IFRS"],["ipsas","IPSAS"],["isa","ISAs"],["sds","Sustainability Disclosure Standards"],["mgt","Managerial Accounting"],["fin","Financial Management"]];
@@ -260,7 +489,7 @@ async function saveScores(){const el=$("saved");el.textContent="Saving your scor
   try{const r=await sb.from("cbt_scores").insert({user_id:user.id,name:S.name,course_code:"ACN-"+k.toUpperCase(),mode:"challenge",pct:Math.round(p.c/p.t*100),correct:p.c,total:p.t,seconds:Math.round(secs*p.t/S.t)});if(r.error)ok=false}catch(e){ok=false}}
  el.textContent=ok?"✓ Your score has been saved for selection.":"Your score could not be saved. Download your card and post it on the group."}
 function grade(p){return p>=80?"Excellent – strong contender":p>=65?"Very good":p>=50?"Good – keep practising":"Keep studying and try again"}
-function makeCard(){const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+function makeCard(){const W=1080,NA=Object.keys(S.per).length,H=1350+Math.max(0,NA-3)*62,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
  const FN="Inter,system-ui,Arial,sans-serif",G="#34ba34",DK="#444",GOLD="#f4bc3c";
  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#dff0f6");gr.addColorStop(1,"#cdeed3");g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=2;for(let k=-20;k<30;k++){g.beginPath();g.moveTo(k*60,0);g.lineTo(k*60+H,H);g.stroke();g.beginPath();g.moveTo(k*60,0);g.lineTo(k*60-H,H);g.stroke()}
@@ -279,15 +508,15 @@ function makeCard(){const W=1080,H=1350,c=document.createElement("canvas");c.wid
   T(nm,W/2,590,54,"#1a1a1a");if(S.matric)T(S.matric,W/2,628,26,DK,"500");
   T(S.c+" / "+S.t,W/2,760,150,G,"900");
   g.fillStyle=GOLD;rr(g,W/2-250,785,500,54,27);g.fill();T(S.pct+"%  ·  "+grade(S.pct),W/2,822,26,"#3a2a05","800");
-  const ents=Object.entries(S.per);const rh=Math.min(74,370/ents.length);card(80,880,W-160,ents.length*rh+40,36);
-  ents.forEach(([n,p],i)=>{const y=900+i*rh+10;g.textAlign="left";g.fillStyle="#1a1a1a";g.font="700 25px "+FN;let lb=n;while(g.measureText(lb).width>300)lb=lb.slice(0,-2);if(lb!==n)lb+="…";g.fillText(lb,115,y+28);
+  const ents=Object.entries(S.per);const rh=74;card(80,880,W-160,ents.length*rh+40,36);
+  ents.forEach(([n,p],i)=>{const y=900+i*rh+10;g.textAlign="left";g.fillStyle="#1a1a1a";g.font="700 23px "+FN;let lb=n.replace("Sustainability Disclosure Standards","Sustainability (SDS)");while(g.measureText(lb).width>312)lb=lb.slice(0,-2);if(lb!==n)lb+="…";g.fillText(lb,115,y+28);
    g.fillStyle="#dcefe0";rr(g,430,y+8,430,24,12);g.fill();g.fillStyle=G;if(p.c)rr(g,430,y+8,Math.max(24,430*p.c/p.t),24,12),g.fill();
    g.textAlign="right";g.fillStyle="#1a1a1a";g.font="800 25px "+FN;g.fillText(p.c+"/"+p.t,W-115,y+28)});
   const d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  g.save();g.shadowColor="rgba(25,100,45,.2)";g.shadowBlur=24;g.fillStyle="#fff";rr(g,0,1215,W,200,70);g.fill();g.restore();
-  T("Taken on "+d,W/2,1262,24,"#777","500");
+  g.save();g.shadowColor="rgba(25,100,45,.2)";g.shadowBlur=24;g.fillStyle="#fff";rr(g,0,H-135,W,200,70);g.fill();g.restore();
+  T("Taken on "+d,W/2,H-88,24,"#777","500");
   g.font="500 28px "+FN;const t1="Brought to you by",t2="NUASA E-Library";g.font="500 28px "+FN;const w1=g.measureText(t1).width;g.font="800 34px "+FN;const w2=g.measureText(t2).width;let x=(W-(w1+60+w2))/2;
-  T(t1,x,1315,28,"#777","500","left");x+=w1+14;g.save();g.beginPath();g.arc(x+20,1304,20,0,7);g.clip();g.drawImage(im,x,1284,40,40);g.restore();x+=54;T(t2,x,1315,34,G,"800","left");
+  T(t1,x,H-35,28,"#777","500","left");x+=w1+14;g.save();g.beginPath();g.arc(x+20,H-46,20,0,7);g.clip();g.drawImage(im,x,H-66,40,40);g.restore();x+=54;T(t2,x,H-35,34,G,"800","left");
   c.toBlob(b=>{cardBlob=b;$("cardimg").src=URL.createObjectURL(b)},"image/jpeg",.93)};im.src=LOGO}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const fname=()=>"NUASA-Accountancy-Challenge-"+S.name.replace(/[^A-Za-z0-9]+/g,"-")+".jpg";
