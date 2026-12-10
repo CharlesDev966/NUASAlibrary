@@ -1,5 +1,5 @@
 /* NUASA Library service worker. Bump VERSION to force clients to refresh cached files. */
-const VERSION = "v35";
+const VERSION = "v36";
 const SHELL = "nuasa-shell-" + VERSION;
 const ASSETS = "nuasa-assets-" + VERSION;
 const FILES = "nuasa-files"; // files students saved for offline. Never deleted by updates.
@@ -8,6 +8,7 @@ const PRECACHE = ["/", "/offline.html", "/manifest.webmanifest", "/icons/icon-19
 const DATA = /^\/rest\/v1\/(courses|notebooks|prep_classes|opportunities|resources)(\?|$)/;
 
 const EXTRA = [
+  "/accountancy-challenge.html",
   "/css/admin.css",
   "/css/ats.css",
   "/css/base.css",
