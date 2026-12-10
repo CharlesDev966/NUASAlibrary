@@ -1,5 +1,5 @@
 /* NUASA Library service worker. Bump VERSION to force clients to refresh cached files. */
-const VERSION = "v36";
+const VERSION = "v37";
 const SHELL = "nuasa-shell-" + VERSION;
 const ASSETS = "nuasa-assets-" + VERSION;
 const FILES = "nuasa-files"; // files students saved for offline. Never deleted by updates.
@@ -9,6 +9,7 @@ const DATA = /^\/rest\/v1\/(courses|notebooks|prep_classes|opportunities|resourc
 
 const EXTRA = [
   "/accountancy-challenge.html",
+  "/css/app.min.css",
   "/css/admin.css",
   "/css/ats.css",
   "/css/base.css",
