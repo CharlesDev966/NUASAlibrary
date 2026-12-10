@@ -1,1 +1,0 @@
-tailwind.config={prefix:"tw-",corePlugins:{preflight:false},theme:{extend:{colors:{card:"var(--card)",sub:"var(--sub)",line:"var(--line)",mut:"var(--mut)",brand:"var(--g)"},fontFamily:{display:["var(--d)"]}}}}
