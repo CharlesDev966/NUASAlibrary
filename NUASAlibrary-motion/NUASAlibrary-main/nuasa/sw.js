@@ -1,5 +1,5 @@
 /* NUASA Library service worker. Bump VERSION to force clients to refresh cached files. */
-const VERSION = "v37";
+const VERSION = "v38";
 const SHELL = "nuasa-shell-" + VERSION;
 const ASSETS = "nuasa-assets-" + VERSION;
 const FILES = "nuasa-files"; // files students saved for offline. Never deleted by updates.
@@ -110,7 +110,7 @@ self.addEventListener("fetch", e => {
         const copy = res.clone();
         caches.open(SHELL).then(c => c.put(url.pathname === "/" ? "/" : req, copy));
         return res;
-      }).catch(() => caches.match(req).then(r => r || caches.match("/")).then(r => r || caches.match("/offline.html")))
+      }).catch(() => caches.match(req).then(r => r || (url.pathname.endsWith(".html") && url.pathname !== "/index.html" ? null : caches.match("/"))).then(r => r || caches.match("/offline.html")))
     );
     return;
   }
